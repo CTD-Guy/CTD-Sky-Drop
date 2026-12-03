@@ -1,24 +1,26 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>CTD Dogfight 1944 - #CTDArcade</title>
 <style>
 :root{--bg1:#140c2e;--bg2:#3a1066;--acc:#ffb800;--acc2:#ff3d7f;--ok:#2ee59d;--bad:#ff4d4d;--fg:#fff}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1a2b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg)}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a2b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);overscroll-behavior:none}
+canvas#c{position:fixed;top:var(--vy,0px);left:var(--vx,0px);width:var(--vw,100%);height:var(--vh,100%);display:block;touch-action:none}
 .btn{border:none;border-radius:99px;padding:14px 34px;font-size:20px;font-weight:800;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#1b0b33;cursor:pointer;letter-spacing:1px;transition:transform .1s}
 .btn:active{transform:scale(.95)}.btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:10px 20px}
 .grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-#topbtns{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:none;gap:8px;z-index:20}
+#topbtns{position:fixed;top:calc(var(--vy, 0px) + env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:none;gap:8px;z-index:20}
 #topbtns.show{display:flex}
 #topbtns button{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,5,25,.55);color:#fff;font-size:19px;cursor:pointer}
-#muteBtn{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,5,25,.55);color:#fff;font-size:19px;cursor:pointer;z-index:30}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:10;overflow:auto}
+#muteBtn{position:fixed;top:calc(var(--vy, 0px) + env(safe-area-inset-top) + 8px);left:calc(var(--vx, 0px) + env(safe-area-inset-left) + 8px);width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,5,25,.55);color:#fff;font-size:19px;cursor:pointer;z-index:30}
+.scr{position:fixed;top:var(--vy,0px);left:var(--vx,0px);width:var(--vw,100%);height:var(--vh,100%);display:none;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));z-index:10;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scr::before,.scr::after{content:"";flex:1 0 0px}
 .scr.show{display:flex}
+.scr *{touch-action:pan-y}
 #title{background:radial-gradient(ellipse at 50% 40%,rgba(20,12,46,.25),rgba(20,12,46,.75))}
 .brand{font-weight:800;letter-spacing:6px;font-size:clamp(12px,3vw,16px);color:var(--acc);text-shadow:0 2px 8px #000}
 #title h1{margin:4px 0 0;font-size:clamp(40px,11vw,92px);line-height:.95;letter-spacing:3px;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.5);filter:drop-shadow(0 3px 0 #000)}
@@ -47,7 +49,8 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none;touch-action:mani
 @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 .pop h2{margin:0 0 8px;font-size:34px;letter-spacing:2px}.pop p{margin:6px 0;font-size:16px}.pop p b{color:var(--acc)}
 .nb{color:var(--ok);font-weight:900;font-size:18px;animation:pulse .8s infinite alternate}@keyframes pulse{to{transform:scale(1.12)}}
-#touch{position:fixed;inset:0;display:none;pointer-events:none;z-index:8}
+#touch{position:fixed;top:var(--vy,0px);left:var(--vx,0px);width:var(--vw,100%);height:var(--vh,100%);display:none;pointer-events:none;z-index:8;touch-action:none}
+#touch *{touch-action:none}
 #touch.show{display:block}
 #stickZone{position:absolute;left:0;bottom:0;width:58%;height:68%;pointer-events:auto}
 #stickBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);pointer-events:none;transform:translate(-50%,-50%)}
@@ -57,6 +60,12 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none;touch-action:mani
 #fireBtn{right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:104px;height:104px;background:rgba(255,61,127,.55);font-size:18px}
 #boostBtn{right:calc(env(safe-area-inset-right) + 134px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:76px;height:76px;background:rgba(255,184,0,.5);font-size:13px}
 .tb.on{filter:brightness(1.5);transform:scale(.94)}
+.card,.btn,button,footer a{touch-action:manipulation}
+@media (max-width:960px){
+  #select.show{padding-top:calc(54px + env(safe-area-inset-top))}
+  #select.show #cards{min-height:0;overflow-y:auto;width:100%;align-self:stretch;-webkit-overflow-scrolling:touch;padding:12px 6px 14px}
+  #select.show .row{flex:none}
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="muteBtn" aria-label="Mute">🔊</button>
@@ -198,7 +207,7 @@ function drawPlane(c,k,x,y,a,sc,bank,t,alpha){
 /* ---------- audio ---------- */
 let AC=null,master=null,noiseBuf=null,eng=null,muted=ls.get('ctdDogfightMute','0')==='1',lastShot=0,lastBang=0;
 function audioInit(){
- if(AC){if(AC.state==='suspended')AC.resume();return;}
+ if(AC){if(AC.state==='suspended'&&AC.resume){const r=AC.resume();if(r&&r.catch)r.catch(function(){});}return;}
  try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
   master=AC.createGain();master.gain.value=muted?0:.7;master.connect(AC.destination);
@@ -254,8 +263,20 @@ let state='title';// title select play paused over
 let G=null,cam={x:W/2,y:W/2},zoom=1,DPR=1,vw=0,vh=0,tAbs=0;
 const inp={left:0,right:0,up:0,down:0,fire:0,sx:0,sy:0,steer:false,tFire:0,tBoost:0};
 const demo=[];
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=Math.round(vw*DPR);cv.height=Math.round(vh*DPR);}
-addEventListener('resize',resize);resize();
+function resize(){
+ const vv=window.visualViewport;
+ const top=vv?(vv.offsetTop||0):0,left=vv?(vv.offsetLeft||0):0;
+ vw=Math.max(1,Math.round((vv&&vv.width)||innerWidth||1));
+ vh=Math.max(1,Math.round((vv&&vv.height)||innerHeight||1));
+ DPR=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.round(vw*DPR);cv.height=Math.round(vh*DPR);
+ const s=document.documentElement.style;
+ s.setProperty('--vx',left+'px');s.setProperty('--vy',top+'px');
+ s.setProperty('--vw',vw+'px');s.setProperty('--vh',vh+'px');
+}
+addEventListener('resize',resize);
+if(window.visualViewport){visualViewport.addEventListener('resize',resize);visualViewport.addEventListener('scroll',resize);}
+resize();
 
 function mkPlayer(def){return {def,x:W/2,y:W/2,a:-Math.PI/2,spd:def.speed,hp:def.hp,maxhp:def.hp,boost:100,boostLock:false,cd:0,bank:0,dead:false,smoke:0,vx:0,vy:0};}
 function newGame(){
@@ -554,7 +575,9 @@ const show=(id,on)=>$(id).classList.toggle('show',on);
 function setState(s){
  state=s;show('title',s==='title');show('select',s==='select');show('over',s==='over');show('pause',s==='paused');
  $('topbtns').classList.toggle('show',s==='play'||s==='paused');
- $('touch').classList.toggle('show',touchMode&&(s==='play'||s==='paused'||s==='over')&&s!=='over');
+ const touchOn=touchMode&&(s==='play'||s==='paused');
+ $('touch').classList.toggle('show',touchOn);
+ if(touchOn&&$('stickZone')._idle)$('stickZone')._idle();
  if(s!=='play'){inp.fire=inp.up=inp.down=inp.left=inp.right=0;inp.tFire=inp.tBoost=0;}
  if(s==='select')refreshCards();
  if(s==='title')$('tBest').textContent=ls.get('ctdDogfightBest',0);
@@ -610,19 +633,28 @@ addEventListener('keyup',e=>{if(KEYS[e.code])inp[KEYS[e.code]]=0;});
 addEventListener('blur',()=>{Object.keys(KEYS).forEach(k=>inp[KEYS[k]]=0);if(state==='play')togglePause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('touchmove',e=>{if(!(e.target&&e.target.closest&&e.target.closest('.scr')))e.preventDefault();},{passive:false});
 // touch stick
 {
  const zone=$('stickZone'),base=$('stickBase'),knob=$('knob');let id=null,ox=0,oy=0;const R=52;
  const idle=()=>{base.classList.add('idle');base.style.left='90px';base.style.top=(zone.clientHeight-100)+'px';knob.style.transform='translate(-50%,-50%)';};
  const upd=e=>{let dx=e.clientX-ox,dy=e.clientY-oy;const l=Math.hypot(dx,dy),k=l>R?R/l:1;dx*=k;dy*=k;knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
   inp.steer=l>10;if(l>0){inp.sx=dx/(l*k||1);inp.sy=dy/(l*k||1);}};
- zone.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;zone.setPointerCapture(id);const r=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;base.classList.remove('idle');base.style.left=(ox-r.left)+'px';base.style.top=(oy-r.top)+'px';upd(e);audioInit();e.preventDefault();});
+ const down=e=>{if(id!==null)return;id=e.pointerId;try{zone.setPointerCapture(id);}catch(err){}const r=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;base.classList.remove('idle');base.style.left=(ox-r.left)+'px';base.style.top=(oy-r.top)+'px';upd(e);audioInit();e.preventDefault();};
+ zone.addEventListener('pointerdown',down);
  zone.addEventListener('pointermove',e=>{if(e.pointerId===id)upd(e);});
  const end=e=>{if(e.pointerId!==id)return;id=null;inp.steer=false;idle();};
  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
- new ResizeObserver(()=>{if(id===null)idle();}).observe(zone);
- const hold=(el,key)=>{let pid=null;el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(pid);inp[key]=1;el.classList.add('on');audioInit();e.preventDefault();});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;inp[key]=0;el.classList.remove('on');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ zone._idle=()=>{if(id===null)idle();};
+ zone._idle();
+ try{if(window.ResizeObserver)new ResizeObserver(()=>zone._idle()).observe(zone);}catch(err){}
+ const hold=(el,key)=>{let pid=null;
+  el.addEventListener('pointerdown',e=>{pid=e.pointerId;try{el.setPointerCapture(pid);}catch(err){}inp[key]=1;el.classList.add('on');audioInit();e.preventDefault();});
+  const up=e=>{if(e.pointerId!==pid)return;pid=null;inp[key]=0;el.classList.remove('on');};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ };
  hold($('fireBtn'),'tFire');hold($('boostBtn'),'tBoost');
 }
 $('startBtn').onclick=()=>{audioInit();setState('select');};
