@@ -23,7 +23,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #players{display:flex;gap:6px;justify-content:center;margin-top:5px;flex-wrap:wrap}
 .pc{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(20,10,16,.75);border:1px solid rgba(255,255,255,.2)}
 .pc.on{border-color:var(--neon2);box-shadow:0 0 8px var(--neon2)}
-#banner{position:fixed;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:clamp(44px,13vw,110px);letter-spacing:2px;pointer-events:none;z-index:6;opacity:0;transform:scale(.6);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1);color:#fff;text-shadow:0 0 10px #ff7a2a,0 0 26px #ff7a2a,0 0 50px #ff5a1a}
+#banner{position:fixed;left:0;right:0;top:25%;text-align:center;font-weight:900;font-size:clamp(24px,6.5vw,56px);letter-spacing:2px;pointer-events:none;z-index:6;opacity:0;transform:scale(.7);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1);color:#fff;text-shadow:0 0 8px #ff7a2a,0 0 20px #ff7a2a,0 0 38px #ff5a1a,-2px -2px 0 rgba(0,0,0,.55),2px 2px 0 rgba(0,0,0,.55)}
+@media (orientation:landscape){#banner{font-size:clamp(22px,4.6vw,40px);top:27%}}
 #banner.show{opacity:1;transform:scale(1)}
 #banner small{display:block;font-size:.28em;letter-spacing:1px;text-shadow:0 0 8px var(--neon2)}
 #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;font-size:13px;color:#ffd9ec;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5;padding:0 10px}
@@ -58,7 +59,7 @@ input.nm{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;font:600 16p
 <div id="hud" class="hidden"><div id="card"></div><div id="players"></div></div>
 <div id="banner"></div>
 <div id="info"></div>
-<div id="hint" class="hidden">Slide sideways to line up · pull back &amp; flick up to roll (faster = harder) · curve the flick for hook</div>
+<div id="hint" class="hidden">Slide sideways to line up · pull the ball back, then swing up to throw (faster = harder) · curve the swing for hook</div>
 <div id="credit">#CTDArcade · @TheCriticalDri1</div>
 <button id="mute" type="button" aria-label="Mute">🔈</button>
 <button id="menuBtn" type="button" class="hidden">MENU</button>
@@ -364,8 +365,8 @@ function buildWorld(bonus){
   scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==pinGeo&&o.geometry!==shadowGeo)o.geometry.dispose();});
   world=new THREE.Group();scene.add(world);
   L.bonus=bonus;
-  L.w=bonus?3.1:1.054; L.half=L.w/2; L.gut=bonus?0.3:0.235;
-  L.head=18.29; L.spacing=bonus?0.205:0.3048;
+  L.w=bonus?3.3:1.054; L.half=L.w/2; L.gut=bonus?0.3:0.235;
+  L.head=18.29; L.spacing=bonus?0.26:0.3048;
   L.rows=bonus?14:4;
   L.deckEnd=L.head+(L.rows-1)*L.spacing*0.866+0.45;
   L.len=L.deckEnd+0.15;
@@ -373,7 +374,7 @@ function buildWorld(bonus){
   // lane
   const lane=new THREE.Mesh(new THREE.PlaneGeometry(L.w,L.len).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:laneTexture(L.len,bonus?100:39),roughness:0.42,metalness:0.0,envMapIntensity:0.22,color:0xc89a70}));
   lane.position.set(0,0,L.len/2);world.add(lane);
-  const appr=new THREE.Mesh(new THREE.PlaneGeometry(L.w+2*L.gut+0.2,5).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:0.5}));appr.position.set(0,-0.001,-2.5);world.add(appr);
+  const appr=new THREE.Mesh(new THREE.PlaneGeometry(L.w+2*L.gut+0.2,9).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:0.5}));appr.position.set(0,-0.001,-4.5);world.add(appr);L.appr=appr;
   const gutMat=new THREE.MeshStandardMaterial({color:0x15121a,roughness:0.45,metalness:0.2,envMapIntensity:0.3,side:THREE.DoubleSide});
   for(const s of [-1,1]){
     const gtr=new THREE.Mesh(new THREE.PlaneGeometry(L.gut,L.len+0.2).rotateX(-Math.PI/2),gutMat);gtr.position.set(s*(L.half+L.gut/2),-0.045,L.len/2);world.add(gtr);
@@ -393,6 +394,7 @@ function buildWorld(bonus){
   for(let i=0;i<60;i++){const side=i<30?-1:1,j=i%30,z=-1+j*0.75;m.makeTranslation(side*4.2,2.7-Math.abs(Math.sin(j*0.7))*0.25,z);bulbs.setMatrixAt(i,m);}
   world.add(bulbs);
   buildSaloon(bonus);
+  if(L.appr){const m=TX.floor.clone();m.needsUpdate=true;m.wrapS=m.wrapT=THREE.RepeatWrapping;m.repeat.set(2,3);L.appr.material=new THREE.MeshStandardMaterial({map:m,roughness:.6,color:0xb08a68,envMapIntensity:.15});}
 }
 
 // ---------- Pins & ball ----------
@@ -431,7 +433,7 @@ function syncPins(){
 let ballMesh=null,ballSh=null;
 function makeBall(bonus){
   if(ballMesh){scene.remove(ballMesh);scene.remove(ballSh);}
-  const R=bonus?0.2:0.109;
+  const R=bonus?0.23:0.109;
   ballMesh=new THREE.Mesh(new THREE.SphereGeometry(R,32,20),ballMat);scene.add(ballMesh);
   ballSh=new THREE.Mesh(shadowGeo,shadowMat);ballSh.scale.set(R*3,1,R*3);scene.add(ballSh);
   ball={x:0,z:1.2,vx:0,vz:0,R,m:bonus?16:6.8,hook:0,state:'ready',gutter:false,y:R};
@@ -444,7 +446,7 @@ let rng=Math.random;
 const FALL_V=0.32;
 function knock(p,vx,vz){
   if(p.state===0){p.state=1;p.dir=Math.atan2(vx,vz)+(rng()-0.5)*0.9;p.spin=(rng()-0.5)*14;
-    const a=(rng()-0.5)*0.5,c=Math.cos(a),s=Math.sin(a);const nvx=vx*c-vz*s,nvz=vx*s+vz*c;vx=nvx;vz=nvz;}
+    const a=(rng()-0.5)*(L.bonus?0.7:0.5),c=Math.cos(a),s=Math.sin(a);const nvx=vx*c-vz*s,nvz=vx*s+vz*c;vx=nvx;vz=nvz;}
   p.vx=vx;p.vz=vz;
 }
 let audioHit=()=>{};
@@ -465,7 +467,7 @@ function step(dt){
         if(d2<r*r&&d2>1e-9){const d=Math.sqrt(d2),nx=dx/d,nz=dz/d,ov=r-d;
           const vn=(b.vx-p.vx)*nx+(b.vz-p.vz)*nz; // closing speed
           p.x+=nx*ov*0.85;p.z+=nz*ov*0.85;b.x-=nx*ov*0.15;b.z-=nz*ov*0.15;
-          if(vn>0){const e=0.72,j=(1+e)*vn/(1/b.m+1/PIN_M);
+          if(vn>0){const e=(L.bonus?0.66:0.72),j=(1+e)*vn/(1/b.m+1/PIN_M);
             b.vx-=j/b.m*nx;b.vz-=j/b.m*nz;
             const pvx=p.vx+j/PIN_M*nx,pvz=p.vz+j/PIN_M*nz;
             if(Math.hypot(pvx,pvz)>FALL_V||p.state)knock(p,pvx,pvz);
@@ -481,10 +483,10 @@ function step(dt){
       if(d2<r*r&&d2>1e-9){const d=Math.sqrt(d2),nx=dx/d,nz=dz/d,ov=r-d;
         a.x-=nx*ov*0.5;a.z-=nz*ov*0.5;c.x+=nx*ov*0.5;c.z+=nz*ov*0.5;
         const vn=(a.vx-c.vx)*nx+(a.vz-c.vz)*nz;
-        if(vn>0){const e=0.6,j=(1+e)*vn/2*PIN_M;
+        if(vn>0){const e=(L.bonus?0.66:0.6),j=(1+e)*vn/2*PIN_M;
           a.vx-=j/PIN_M*nx;a.vz-=j/PIN_M*nz;
           const cvx=c.vx+j/PIN_M*nx,cvz=c.vz+j/PIN_M*nz;
-          if(Math.hypot(cvx,cvz)>FALL_V*0.8||c.state)knock(c,cvx,cvz);
+          if(Math.hypot(cvx,cvz)  >(L.bonus?0.3:FALL_V*0.8)||c.state)knock(c,cvx,cvz);
           if(vn>0.6)audioHit(Math.min(1,vn/6)*0.6);}
       }}
   }
@@ -591,7 +593,7 @@ function throwBall({x=0,angle=0,speed=8,hook=0}={}){
   if(G.phase!=='aim')return false;
   ensureAudio();
   ball.x=Math.max(-L.half+ball.R,Math.min(L.half-ball.R,x));ball.x0=ball.x;
-  angle=Math.max(-0.07,Math.min(0.07,angle));speed=Math.max(4.5,Math.min(11,speed));hook=Math.max(-1,Math.min(1,hook));
+  angle=Math.max(-0.07,Math.min(0.07,angle));speed=Math.max(4.5,Math.min(MAX_SPEED,speed));hook=Math.max(-1,Math.min(1,hook));
   ball.vx=Math.sin(angle)*speed;ball.vz=Math.cos(angle)*speed;ball.hook=hook;ball.state='rolling';ball.gutter=false;
   G.phase='rolling';G.rollT=0;G.settle=0;resetPinSound();play('drop',G.mode==='bonus'?1:0.75,(G.mode==='bonus'?0.8:1)*(0.9+speed*0.012),0,'release');rollSound(true,speed);
   const mph=(speed*2.237).toFixed(1);
@@ -672,8 +674,16 @@ function renderCard(){
   $('card').innerHTML=h;
   $('players').innerHTML=G.players.length>1?G.players.map((p,i)=>{const s=scoreFrames(p.rolls).filter(v=>v!==null).pop()||0;return `<span class="pc${i===G.cur?' on':''}">${esc(p.name)} ${s}</span>`;}).join(''):(G.best!==null?`<span class="pc">HIGH ${G.best}</span>`:'');
 }
-let bT=0;
-function banner(t,sub,ms){const b=$('banner');b.innerHTML=`${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;b.classList.add('show');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('show'),ms/G.fast);}
+
+let bT=[],bSeq=0;
+function banner(t,sub,ms,delay){
+  const my=++bSeq;for(const h of bT)clearTimeout(h);bT=[];
+  if(delay===undefined)delay=/^(STRIKE|SPARE|TURKEY)/.test(t)?0.6:0;
+  const b=$('banner');
+  const go=()=>{if(my!==bSeq)return;b.innerHTML=`${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;b.classList.add('show');
+    bT.push(setTimeout(()=>{if(my===bSeq)b.classList.remove('show');},(ms+delay*1000)/G.fast));};
+  if(delay>0)bT.push(setTimeout(go,delay*1000/G.fast)); else go();
+}
 function showOv(id){for(const o of ['menu','party','over','bonusOver'])$(o).classList.toggle('hidden',o!==id);}
 function refreshMenu(){$('hsVal').textContent=G.best??'—';$('hpVal').textContent=G.best100??'—';}
 function toMenu(){G.tok=(G.tok||0)+1;G.mode='menu';G.phase='idle';$('hud').classList.add('hidden');$('hint').classList.add('hidden');$('menuBtn').classList.add('hidden');rollSound(false);
@@ -696,32 +706,78 @@ $('overMenu').onclick=toMenu;$('menuBtn').onclick=toMenu;
 $('bonusBtn').onclick=()=>startBonus();
 $('bonusDone').onclick=toMenu;
 
-// ---------- Input: slide to line up, pull back & flick to roll ----------
-let drag=null;
-canvas.addEventListener('pointerdown',e=>{if(G.phase!=='aim')return;ensureAudio();canvas.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,bx:ball.x,pts:[{x:e.clientX,y:e.clientY,t:performance.now()}],maxY:e.clientY,strokeStart:null};});
-canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const t=performance.now();drag.pts.push({x:e.clientX,y:e.clientY,t});if(drag.pts.length>60)drag.pts.shift();
-  if(drag.strokeStart===null){
-    if(e.clientY>drag.maxY){drag.maxY=e.clientY;drag.maxPt={x:e.clientX,y:e.clientY,t};}
-    if(drag.maxY-e.clientY>14){drag.strokeStart=drag.maxPt||{x:drag.sx,y:drag.sy,t:drag.pts[0].t};}
+// ---------- Input: slide sideways to line up, pull the ball back (visible backswing), swing forward to throw ----------
+const MAX_SPEED=12.7;
+let drag=null,backTween=null;const PULL_GAIN=1.0;const BALL_REST_Z=1.2;
+const _aimCam=new THREE.PerspectiveCamera(45,1,0.05,80);
+function aimCamZ(){ // pull the aim camera back a little on tall screens so there's room for a visible backswing
+  const a=innerWidth/innerHeight;return a<0.8?-3.3:-3.2;}
+function aimCamera(){ // the camera pose used while aiming (fixed, so the backswing limit doesn't depend on camera easing)
+  _aimCam.fov=camera.fov;_aimCam.aspect=camera.aspect;_aimCam.updateProjectionMatrix();
+  _aimCam.position.set(ball.x*0.5,L.bonus?2.0:1.25,L.bonus?-3.4:aimCamZ());_aimCam.lookAt(new THREE.Vector3(ball.x*0.2,L.bonus?0:0.2,L.bonus?9:10));_aimCam.updateMatrixWorld(true);
+  return _aimCam;}
+function proj(v){const p=v.clone().project(aimCamera());return {x:(p.x*.5+.5)*innerWidth,y:(-p.y*.5+.5)*innerHeight};}
+function ballBottomY(z){ // lowest screen y of the ball (its near-bottom edge) at depth z
+  return proj(new THREE.Vector3(ball.x,0,z-ball.R*0.9)).y;}
+function ballScreenYAt(z){return proj(new THREE.Vector3(ball.x,ball.R,z)).y;}
+function metersPerPx(z){ // world meters along -z per screen pixel of downward drag
+  const a=ballScreenYAt(z),b=ballScreenYAt(z-0.2);const d=b-a;return d>0.5?0.2/d:0.01;}
+function safeBackZ(){ // furthest-back z where the whole ball stays on screen above the hint
+  const limY=innerHeight-Math.max(58,innerHeight*0.09);
+  let z=BALL_REST_Z,step=0.05,camZ=(L.bonus?-3.4:aimCamZ())+0.35;
+  while(z-step>camZ&&ballBottomY(z-step)<limY)z-=step;
+  return z;}
+function setBallZ(z){ball.z=z;placeBall();}
+function springBack(){ // release without a real forward swing: slide the ball back to its line-up spot
+  if(ball.z<BALL_REST_Z-0.001)backTween={from:ball.z,t:0,dur:0.32,wall:performance.now()};else ball.z=BALL_REST_Z;placeBall();}
+canvas.addEventListener('pointerdown',e=>{if(G.phase!=='aim'||!ball||drag)return;ensureAudio();try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  backTween=null;const t=performance.now();
+  const sB=safeBackZ(),maxBack=Math.max(0,BALL_REST_Z-sB);
+  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,bx:ball.x,pts:[{x:e.clientX,y:e.clientY,t}],phase:'line',bs:null,low:null,
+    mpp:0.3/Math.max(1,ballScreenYAt(1.2-0.3)-ballScreenYAt(1.2)),maxBack,back:0};window.__maxBackPx=maxBack/drag.mpp;});
+// One pointer path for mouse AND touch. Slide sideways = line up; drag down = the ball follows the finger back;
+// any forward (upward) movement from the wind-up point then release = throw.
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const t=performance.now();
+  drag.pts.push({x:e.clientX,y:e.clientY,t});if(drag.pts.length>80)drag.pts.shift();
+  if(drag.phase==='line'){
+    if(e.clientY-drag.sy>10){drag.phase='back';drag.bs={x:e.clientX,y:e.clientY-10,t};drag.low={x:e.clientX,y:e.clientY,t,back:0};}
     else{const W=innerWidth;ball.x=Math.max(-L.half+ball.R,Math.min(L.half-ball.R,drag.bx-(e.clientX-drag.sx)/W*(L.w*1.25)));ball.x0=ball.x;placeBall();}
-  }});
-function release(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(G.phase!=='aim'||!d.strokeStart)return;
-  const t=performance.now(),end={x:e.clientX,y:e.clientY,t};
-  const H=innerHeight,W=innerWidth;
-  let r0=d.pts.find(p=>t-p.t<120&&p.t>=d.strokeStart.t)||d.strokeStart;if(r0.y-end.y<10){const k=d.pts.length-2;r0=k>=0?d.pts[k]:d.strokeStart;}
-  const dtR=Math.max(16,t-r0.t);const vy=(r0.y-end.y)/dtR*1000/H; // screens/sec upward
-  const sx=end.x-d.strokeStart.x,sy=d.strokeStart.y-end.y;
-  if(sy<25||vy<0.15)return; // too timid, not a roll
-  const speed=4.8+Math.min(6.2,vy*1.55);
+  }
+  if(drag.phase==='back'){
+    const pullPx=Math.max(0,e.clientY-drag.bs.y)*PULL_GAIN;
+    const back=Math.min(pullPx*drag.mpp,drag.maxBack);
+    drag.back=back;setBallZ(BALL_REST_Z-back);
+    if(e.clientY>=drag.low.y)drag.low={x:e.clientX,y:e.clientY,t,back}; // wind-up point = lowest finger position so far
+  }
+});
+function release(e){
+  if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+  if(G.phase!=='aim')return;
+  if(d.phase!=='back'||!d.low){springBack();return;}
+  const t=performance.now(),H=innerHeight,end={x:e.clientX,y:e.clientY,t};
+  d.pts.push(end);
+  const fwdPx=d.low.y-end.y;                       // how far the finger came forward (up) past the wind-up point
+  // forward velocity over the last ~100 ms (screens/sec) and over the whole forward stroke; take the larger
+  let p0=d.pts[0];for(const p of d.pts){if(t-p.t<=110){p0=p;break;}}
+  const dt1=Math.max(16,t-p0.t),v1=(p0.y-end.y)/dt1*1000/H;
+  const dt2=Math.max(16,t-d.low.t),v2=(d.low.y-end.y)/dt2*1000/H;
+  const vy=Math.max(v1,v2);
+  if(!(fwdPx>=12||v1>=0.2)||fwdPx<=0){springBack();return;} // no real forward swing: nothing thrown, no roll used
+  const base=4.8+Math.min(6.2,Math.max(0,vy)*1.55);        // speed comes mostly from forward swing velocity
+  const wf=d.maxBack>0?Math.min(1,Math.max(0,d.low.back/d.maxBack)):0;
+  const windup=Math.min(1,Math.max(0,(wf-0.2)/0.8));  // short pull-backs (<=20% of the available backswing) earn no bonus
+  const speed=base*(1+0.15*windup);
+  window.__lastThrow={vy,base,wf,windup,speed,fwdPx,v1,v2};                         // +15% at full wind-up
+  const sx=end.x-d.low.x,sy=Math.max(25,fwdPx);
   const angle=-Math.atan2(sx,sy)*0.12;
-  // hook = sideways curl at the end of the flick vs. the overall line
-  const vxR=(end.x-r0.x)/dtR,vyR=Math.max(0.05,(r0.y-end.y)/dtR);
-  const curl=(vxR/vyR)-(sx/Math.max(1,sy));
-  const hook=-Math.max(-1,Math.min(1,curl*0.9));
-  throwBall({x:ball.x,angle,speed,hook});
+  let hook=0;
+  const vxR=(end.x-p0.x)/dt1,vyR=Math.max(0.05,(p0.y-end.y)/dt1);
+  const curl=(vxR/vyR)-(sx/sy);
+  hook=-Math.max(-1,Math.min(1,curl*0.9))*Math.min(1,fwdPx/80);
+  backTween=null;ball.z=BALL_REST_Z;placeBall();
+  throwBall({x:ball.x0??ball.x,angle,speed,hook});
 }
-canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',e=>{drag=null;});
+canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',e=>{if(drag){drag=null;if(G.phase==='aim')springBack();}});
 addEventListener('keydown',e=>{if(G.phase!=='aim')return;
   if(e.key==='ArrowRight'||e.key==='d'){ball.x=Math.max(-L.half+ball.R,ball.x-0.04);ball.x0=ball.x;placeBall();}
   if(e.key==='ArrowLeft'||e.key==='a'){ball.x=Math.min(L.half-ball.R,ball.x+0.04);ball.x0=ball.x;placeBall();}
@@ -739,7 +795,7 @@ function camTarget(){
   if(G.phase==='rolling'||G.phase==='result'){
     const z=Math.min(ball.z-2.6,pz-(L.bonus?7.5:5.6));
     camPos.set(ball.x*0.4,L.bonus?1.6:1.05,Math.max(-2.2,z));camLook.set(0,0,pz+0.6);
-  }else{camPos.set(ball.x*0.5,L.bonus?2.0:1.25,L.bonus?-3.4:-1.4);camLook.set(ball.x*0.2,0,L.bonus?9:9);}
+  }else{camPos.set(ball.x*0.5,L.bonus?2.0:1.25,L.bonus?-3.4:aimCamZ());camLook.set(ball.x*0.2,L.bonus?0:0.2,L.bonus?9:10);}
 }
 let last=performance.now(),acc=0;
 const DT=1/240;
@@ -750,6 +806,8 @@ function loop(now){
     while(acc>=DT&&steps<240*G.fast){simTick();acc-=DT;steps++;if(G.phase!=='rolling')break;}}
   else acc=0;
   // ball roll visual
+  if(backTween&&ball){backTween.t=(performance.now()-backTween.wall)/1000;const u=Math.min(1,backTween.t/backTween.dur),e=1-Math.pow(1-u,3);
+    ball.z=backTween.from+(BALL_REST_Z-backTween.from)*e;if(u>=1){ball.z=BALL_REST_Z;backTween=null;}}
   if(ball){placeBall();}
   syncPins();
   camTarget();const k=G.phase==='rolling'?0.06:0.1;camera.position.lerp(camPos,1-Math.pow(1-k,fdt*60));
@@ -778,12 +836,26 @@ window.CTDBowl={
   setBest:v=>{G.best=v;LS.set(HS_KEY,v);refreshMenu();},
   setFast:v=>{G.fast=v;},
   seed:s=>{let x=s>>>0||1;rng=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};},
+  pinPos:()=>pins.map(p=>[+p.x.toFixed(2),+p.z.toFixed(2),p.state,+p.x0.toFixed(2),+p.z0.toFixed(2)]),
+  simBonus:(list)=>{const out=[];
+    for(const o of list){
+      if(o.seed)CTDBowl.seed(o.seed);
+      for(const p of pins){p.x=p.x0;p.z=p.z0;p.vx=p.vz=0;p.state=0;p.tilt=0;p.y=0;p.vy=0;p.spin=0;p.spinA=0;p.gone=false;p.dir=0;}
+      G.standingBefore=100;ball.x=Math.max(-L.half+ball.R,Math.min(L.half-ball.R,o.x));ball.z=BALL_REST_Z;ball.y=ball.R;
+      const ang=Math.max(-0.07,Math.min(0.07,o.angle||0)),sp=Math.max(4.5,Math.min(MAX_SPEED,o.speed));
+      ball.vx=Math.sin(ang)*sp;ball.vz=Math.cos(ang)*sp;ball.hook=Math.max(-1,Math.min(1,o.hook||0));ball.state='rolling';ball.gutter=false;
+      for(let i=0;i<2800;i++){step(DT);if(i>240&&ball.state==='done'&&!pinsMoving())break;}
+      out.push(100-standingCount());}
+    return out;},
+  backInfo:()=>({z:ball.z,phase:G.phase,rolls:G.players[0]?G.players[0].rolls.length:null,dragPhase:drag&&drag.phase,tween:!!backTween}),
+  safeBackZ:()=>safeBackZ(),probe:(zs)=>zs.map(z=>[+z,ballBottomY(z),ballScreenYAt(z)]),
+  ballScreen:(z=ball.z)=>{camera.updateMatrixWorld();const c=proj(new THREE.Vector3(ball.x,ball.R,z)),lo=proj(new THREE.Vector3(ball.x,0,z-ball.R));return {cx:c.x,cy:c.y,bottom:lo.y};},
   audioLog:()=>audioLog.slice(),clearAudioLog:()=>{audioLog.length=0;},audioState:()=>({ctx:!!actx,state:actx&&actx.state,decoded:Object.keys(sfxBuf),muted}),
   forceDown:(n)=>{let k=0;for(const p of pins){if(k>=n)break;if(p.state===0&&!p.gone){p.state=1;p.tilt=Math.PI/2;k++;}}}
 };
 // wrap throws from input too
 const realThrow=throwBall;
-throwBall=function(o){if(G.phase==='aim')G.standingBefore=standingCount();return realThrow(o);};
+throwBall=function(o){if(G.phase==='aim'){G.standingBefore=standingCount();if(ball&&ball.z<BALL_REST_Z){ball.z=BALL_REST_Z;backTween=null;placeBall();}}return realThrow(o);};
 
 buildWorld(false);setRack(false);makeBall(false);resize();refreshMenu();
 G.phase='idle';
