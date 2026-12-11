@@ -37,16 +37,26 @@ button, input { font: inherit; touch-action: manipulation; }
   height: 368px;
   overflow: hidden;
   background: #0b0b0d;
+  transition: height 0.55s ease-in-out;
 }
+body.is-closeup .hero { height: var(--close-h, 70vh); }
 .plate {
   position: absolute;
   top: 0; left: 50%;
-  transform: translateX(-50%);
-  /* Show the crest, arch, glass, and shoulder grilles (top 34.5% of the plate). */
   height: calc(100% / 0.345);
   width: auto;
   aspect-ratio: 864 / 1152;
+  transform: translateX(-50%);
+  transform-origin: 0 0;
 }
+.plate.is-ready {
+  left: 0;
+  width: auto;
+  transform: translate3d(var(--tx), var(--ty), 0) scale(var(--sc, 1));
+  transition: transform 0.55s ease-in-out;
+}
+.plate.no-anim { transition: none; }
+body.is-closeup .plate { clip-path: inset(0 0 65.5% 0); }
 .plate img.photo {
   display: block; width: 100%; height: 100%;
   object-fit: fill; pointer-events: none; user-select: none;
@@ -77,13 +87,17 @@ body.is-playing .glass {
 /* Measured inner amber wells, inset just inside the chrome. */
 .selector {
   flex: 1; min-height: 0;
+  width: 100%;
+  overflow: hidden;
   display: flex; flex-direction: column;
   padding: 8px 4.5% 8px;
   background:
     linear-gradient(90deg, #3dff6a 0 2.2%, #ff3a3a 2.2% 4.2%, #6a3a22 4.2% 7%, transparent 7% 93%, #6a3a22 93% 95.8%, #ff3a3a 95.8% 97.8%, #3dff6a 97.8% 100%),
     linear-gradient(#6b3a22, #3a1c10 40%, #2a140c);
   box-shadow: inset 0 8px 12px rgba(0,0,0,.28);
+  transition: opacity 0.45s ease;
 }
+body.is-closeup .selector { opacity: 0; pointer-events: none; }
 .album-bar {
   flex: none;
   align-self: center;
@@ -190,23 +204,36 @@ body.is-playing .tube i, body.is-playing .utube i { animation-duration: 2.8s; op
   z-index: 4;
   flex: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 8px 12px; align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px 10px; align-items: center;
   margin: 6px auto 8px;
-  width: min(720px, calc(100% - 16px));
+  width: min(820px, calc(100% - 16px));
   padding: 6px 10px;
   border-radius: 999px;
   background: linear-gradient(#3a3a3e, #1a1a1e);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.35), 0 0 0 1px #8a8a90;
   color: #f4efe4;
 }
+.t-controls { display: flex; align-items: center; gap: 6px; }
 .play {
-  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; color: #1a1208;
+  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; color: #1a1208;
   background: radial-gradient(circle at 35% 30%, #fff, #d7d7d7 50%, #8a8a8a);
   box-shadow: 0 2px 0 #111, inset 0 1px 0 #fff;
   display: grid; place-items: center;
+  font-size: 16px; font-weight: 700; line-height: 1;
 }
 .play svg { width: 16px; height: 16px; }
+.view-toggle {
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font-weight: 700; letter-spacing: .03em; font-size: 14px; color: #2a1408; white-space: nowrap;
+  background: linear-gradient(#f6f6f6, #cfcfcf);
+  box-shadow: 0 2px 0 #111, inset 0 1px 0 #fff;
+}
+.view-toggle.is-hot {
+  background: linear-gradient(#ffe98a, #f0a41c);
+  color: #3a1208;
+  box-shadow: 0 0 0 2px #fff4c8, 0 0 16px rgba(255, 176, 32, .95), 0 2px 0 #6a4010;
+}
 .now { min-width: 0; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; }
 .now b { font-weight: 700; letter-spacing: .08em; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now span { font-variant-numeric: tabular-nums; font-size: 12px; color: #e7d7b0; }
@@ -265,26 +292,47 @@ html.force-gate #gate { display: grid; }
 .vip-foot { margin: 10px 0 0; letter-spacing: .14em; font-size: 12px; color: #e7c98a; }
 .shake { animation: shake .4s linear; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@media (min-width: 721px) {
+  .selector {
+    width: 516px;
+    max-width: calc(100% - 24px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: inset 0 8px 12px rgba(0,0,0,.28), 0 16px 28px rgba(0,0,0,.28);
+  }
+}
 @media (max-width: 720px) {
-  .hero { height: 272px; }
-  .song-btn { height: 46px; min-height: 46px; }
-  .song-btn .name { font-size: 14px; padding: 2px 6px; }
-  .song-btn .code { width: 40px; font-size: 13px; }
-  .album-bar { font-size: 15px; min-height: 28px; margin-bottom: 6px; }
-  .selector { padding: 6px 3.5% 6px; }
+  .hero { height: 260px; }
+  .song-btn { height: 44px; min-height: 44px; }
+  .song-btn .name { font-size: 13px; padding: 2px 6px; }
+  .song-btn .code { width: 38px; font-size: 13px; }
+  .album-bar { font-size: 14px; min-height: 26px; margin-bottom: 4px; padding: 2px 14px; }
+  .selector { padding: 4px 8px 4px; }
   .col { gap: 3px; }
-  .transport { grid-template-columns: auto minmax(0,1fr); border-radius: 16px; width: calc(100% - 12px); }
-  .vol { grid-column: 1 / -1; }
+  .transport {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "controls view" "now now" "vol vol";
+    border-radius: 16px;
+    width: calc(100% - 12px);
+    gap: 6px 8px;
+  }
+  .t-controls { grid-area: controls; }
+  .view-toggle { grid-area: view; width: 100%; padding: 0 8px; font-size: 13px; }
+  .now { grid-area: now; }
+  .vol { grid-area: vol; }
   #volume { width: 100%; height: 28px; }
-  .play { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tube i, .utube i { animation: none; opacity: .35; }
+  .plate.is-ready, .hero, .selector { transition: none; }
 }
 </style>
 </head>
 <body>
-<div class="hero">
+<div class="hero" id="hero">
   <div class="plate" id="cabinet">
     <img class="photo" src="cabinet.jpg" alt="CTD jukebox">
     <canvas id="stage"></canvas>
@@ -294,20 +342,25 @@ html.force-gate #gate { display: grid; }
     <div class="utube" id="utube" aria-hidden="true"></div>
   </div>
 </div>
-<section class="selector" aria-label="Songs">
+<section class="selector" id="selector" aria-label="Songs">
   <div class="album-bar">CTD ALBUM</div>
   <div class="cols">
     <div class="col" id="bayA"></div>
     <div class="col" id="bayB"></div>
   </div>
 </section>
-<div class="transport">
-  <button type="button" class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+<div class="transport" id="transport">
+  <div class="t-controls">
+    <button type="button" class="play skip" id="prevBtn" aria-label="Previous track">◀</button>
+    <button type="button" class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+    <button type="button" class="play skip" id="nextBtn" aria-label="Next track">▶</button>
+  </div>
   <div class="now">
     <b id="nowLabel">Make a selection</b>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position">
     <span id="timeRead">0:00 / 0:00</span>
   </div>
+  <button type="button" class="view-toggle" id="viewBtn" aria-pressed="false">Close-Up</button>
   <label class="vol">VOL <input id="volume" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></label>
 </div>
 <p id="live" class="sr" aria-live="polite"></p>
@@ -356,7 +409,7 @@ html.force-gate #gate { display: grid; }
     token: 0
   };
   var primeToken = 0;
-  var api = { ready: false, phase: 'idle', animT: 0, playing: false, current: null };
+  var api = { ready: false, phase: 'idle', animT: 0, playing: false, current: null, closeup: false };
   window.__jukebox = api;
   api.select = function (code) {
     var track = null;
@@ -646,9 +699,9 @@ html.force-gate #gate { display: grid; }
     ctx.arc(0, 0, R, 0, Math.PI * 2);
     ctx.fillStyle = '#070707';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.18)';
-    ctx.lineWidth = 2;
-    for (var r = 14; r < R; r += 4) {
+    ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    ctx.lineWidth = 0.7;
+    for (var r = 12; r < R - 0.5; r += 2.15) {
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2);
@@ -656,9 +709,23 @@ html.force-gate #gate { display: grid; }
     ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2);
     ctx.fillStyle = pal[1]; ctx.fill();
     ctx.fillStyle = pal[0];
-    ctx.font = '700 7px Oswald, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(track.code, 0, -1);
+    ctx.font = '700 8px Oswald, sans-serif';
+    ctx.fillText(track.code, 0, tilt > 0.65 ? -4 : 0);
+    if (tilt > 0.65) {
+      ctx.font = '600 3.5px Oswald, sans-serif';
+      var words = track.title.split(/\s+/);
+      var lines = [];
+      var line = '';
+      for (var w = 0; w < words.length; w++) {
+        var test = line ? line + ' ' + words[w] : words[w];
+        if (line && ctx.measureText(test).width > 20) { lines.push(line); line = words[w]; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+      lines = lines.slice(0, 2);
+      for (var li = 0; li < lines.length; li++) ctx.fillText(lines[li], 0, 2 + li * 4);
+    }
     var sheen = ctx.createLinearGradient(-R, -R, R, R);
     sheen.addColorStop(0, 'rgba(255,255,255,.0)');
     sheen.addColorStop(0.45, 'rgba(255,255,255,.28)');
@@ -669,10 +736,10 @@ html.force-gate #gate { display: grid; }
   }
 
   function drawScene() {
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
     var rect = canvas.getBoundingClientRect();
-    var bw = Math.max(2, Math.round(rect.width * dpr));
-    var bh = Math.max(2, Math.round(rect.height * dpr));
+    var bw = Math.max(2, Math.min(4096, Math.round(rect.width * dpr)));
+    var bh = Math.max(2, Math.min(4096, Math.round(rect.height * dpr)));
     if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
     ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -794,15 +861,75 @@ html.force-gate #gate { display: grid; }
       name.className = 'name';
       name.textContent = track.title;
       btn.append(code, name);
-      btn.addEventListener('click', function () { choose(track, true); });
+      btn.addEventListener('click', function () { setCloseup(true); choose(track, true); });
       (track.code.charAt(0) === 'B' ? $('bayB') : $('bayA')).appendChild(btn);
     });
+  }
+
+  function applyPlate(close) {
+    var viewW = window.innerWidth;
+    var phone = viewW <= 720;
+    var songsH = phone ? 260 : 368;
+    var bar = $('transport');
+    var cs = getComputedStyle(bar);
+    var barBlock = bar.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+    var closeH = Math.max(songsH, Math.round(window.innerHeight - barBlock));
+    document.documentElement.style.setProperty('--close-h', closeH + 'px');
+    var plateH = songsH / 0.345;
+    var plateW = plateH * (864 / 1152);
+    var plate = $('cabinet');
+    plate.style.width = plateW.toFixed(2) + 'px';
+    plate.style.height = plateH.toFixed(2) + 'px';
+    var winX = 0.30208 * plateW;
+    var winY = 0.15104 * plateH;
+    var winW = 0.39815 * plateW;
+    var winH = 0.14931 * plateH;
+    var tx, ty, sc;
+    if (!close) {
+      sc = 1;
+      tx = (viewW - plateW) / 2;
+      ty = 0;
+    } else if (phone) {
+      var insetX = 2;
+      sc = (viewW - insetX * 2) / winW;
+      var archH = plateH * 0.345 * sc;
+      if (archH > closeH - 4) sc = (closeH - 4) / (plateH * 0.345);
+      tx = viewW / 2 - (winX + winW / 2) * sc;
+      ty = closeH / 2 - (plateH * 0.345 / 2) * sc;
+    } else {
+      var insetXd = Math.round(viewW * 0.05);
+      var insetYd = 16;
+      sc = Math.min((viewW - insetXd * 2) / winW, (closeH - insetYd * 2) / winH);
+      tx = viewW / 2 - (winX + winW / 2) * sc;
+      ty = closeH / 2 - (winY + winH / 2) * sc;
+    }
+    plate.style.setProperty('--tx', tx.toFixed(2) + 'px');
+    plate.style.setProperty('--ty', ty.toFixed(2) + 'px');
+    plate.style.setProperty('--sc', String(Math.round(sc * 10000) / 10000));
+    api.closeup = !!close;
+  }
+  function setCloseup(on) {
+    on = !!on;
+    var btn = $('viewBtn');
+    btn.textContent = on ? 'Back to Songs' : 'Close-Up';
+    btn.classList.toggle('is-hot', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Back to songs' : 'Close-up of the changer');
+    document.body.classList.toggle('is-closeup', on);
+    applyPlate(on);
+  }
+  function stepTrack(dir) {
+    if (!state.tracks.length) return;
+    var i = state.current ? state.tracks.indexOf(state.current) : -1;
+    if (i < 0) i = dir > 0 ? -1 : 0;
+    var next = state.tracks[(i + dir + state.tracks.length) % state.tracks.length];
+    choose(next, true);
   }
 
   function wire() {
     $('playBtn').addEventListener('click', function () {
       if (state.anim) return;
-      if (!state.current) { if (state.tracks[0]) choose(state.tracks[0], true); return; }
+      if (!state.current) { if (state.tracks[0]) { setCloseup(true); choose(state.tracks[0], true); } return; }
       if (!player.paused && !player.ended) {
         player.pause();
         state.playing = false;
@@ -851,6 +978,11 @@ html.force-gate #gate { display: grid; }
       if (saved != null && saved !== '') $('volume').value = saved;
     } catch (e) {}
     $('volume').style.setProperty('--fill', (Number($('volume').value) * 100) + '%');
+    $('prevBtn').addEventListener('click', function () { stepTrack(-1); });
+    $('nextBtn').addEventListener('click', function () { stepTrack(1); });
+    $('viewBtn').addEventListener('click', function () {
+      setCloseup(!document.body.classList.contains('is-closeup'));
+    });
     $('volume').addEventListener('input', function () {
       var v = Number($('volume').value);
       if (state.playing) player.volume = v;
@@ -877,6 +1009,15 @@ html.force-gate #gate { display: grid; }
   bubbles($('tubeL'), 7);
   bubbles($('tubeR'), 7);
   bubbles($('utube'), 5);
+  $('cabinet').classList.add('no-anim');
+  applyPlate(false);
+  $('cabinet').classList.add('is-ready');
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { $('cabinet').classList.remove('no-anim'); });
+  });
+  window.addEventListener('resize', function () {
+    applyPlate(document.body.classList.contains('is-closeup'));
+  });
 
   fetch('audio/tracks.json').then(function (r) { if (!r.ok) throw new Error('tracks'); return r.json(); }).then(function (tracks) {
     state.tracks = tracks;
