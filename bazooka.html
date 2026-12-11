@@ -163,6 +163,8 @@ const centerNdc = new THREE.Vector2(0, 0);
 const tmp = new THREE.Vector3();
 const tmp2 = new THREE.Vector3();
 const tmp3 = new THREE.Vector3();
+const lookScratch = new THREE.Vector3();
+const modelScratch = new THREE.Vector3();
 
 function makeTex(w, h, draw, repeat){
   const c = document.createElement("canvas");
@@ -1432,9 +1434,9 @@ function updateMarine(dt){
   rig.legs[0].rotation.x = swing;
   rig.legs[1].rotation.x = -swing;
   rig.group.position.set(player.x, 0, player.z);
-  rig.group.rotation.y = player.yaw;
-  rig.torso.rotation.x = -player.pitch * 0.65;
-  rig.bazooka.rotation.x = -player.pitch * 0.35;
+  rig.group.rotation.y = -player.yaw;
+  rig.torso.rotation.x = player.pitch * 0.65;
+  rig.bazooka.rotation.x = player.pitch * 0.35;
   const kick = recoil;
   rig.bazooka.position.z = 0.02 + kick * 0.22;
   const reload = cooldown > 0 ? 1 - cooldown / COOL : 1;
@@ -1444,10 +1446,10 @@ function updateMarine(dt){
 }
 function movePlayer(dt){
   let ix = 0, iz = 0;
-  if (keys["keyw"] || keys["arrowup"]) iz += 1;
-  if (keys["keys"] || keys["arrowdown"]) iz -= 1;
-  if (keys["keya"] || keys["arrowleft"]) ix -= 1;
-  if (keys["keyd"] || keys["arrowright"]) ix += 1;
+  if (keys["w"] || keys["arrowup"]) iz += 1;
+  if (keys["s"] || keys["arrowdown"]) iz -= 1;
+  if (keys["a"] || keys["arrowleft"]) ix -= 1;
+  if (keys["d"] || keys["arrowright"]) ix += 1;
   ix += stick.dx;
   iz += -stick.dy;
   const mag = Math.hypot(ix, iz) || 1;
@@ -1584,7 +1586,7 @@ canvas.addEventListener("pointerdown", (e) => {
 window.addEventListener("pointerup", (e) => { if (e.button === 2) adsHold = false; });
 window.addEventListener("mousemove", (e) => {
   if (document.pointerLockElement !== canvas) return;
-  player.yaw -= e.movementX * 0.0022;
+  player.yaw += e.movementX * 0.0022;
   player.pitch = clamp(player.pitch - e.movementY * 0.0018, -0.7, 0.55);
 });
 let dragLook = null;
@@ -1593,7 +1595,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (document.pointerLockElement === canvas) return;
   if (e.buttons !== 1 || S.phase !== "play") return;
   if (!dragLook){ dragLook = {x:e.clientX, y:e.clientY}; return; }
-  player.yaw -= (e.clientX - dragLook.x) * 0.005;
+  player.yaw += (e.clientX - dragLook.x) * 0.005;
   player.pitch = clamp(player.pitch - (e.clientY - dragLook.y) * 0.004, -0.7, 0.55);
   dragLook.x = e.clientX; dragLook.y = e.clientY;
 });
@@ -1607,7 +1609,7 @@ look.addEventListener("pointerdown", (e) => {
 });
 look.addEventListener("pointermove", (e) => {
   if (e.pointerId !== lookId) return;
-  player.yaw -= (e.clientX - lx) * 0.006;
+  player.yaw += (e.clientX - lx) * 0.006;
   player.pitch = clamp(player.pitch - (e.clientY - ly) * 0.005, -0.7, 0.55);
   lx = e.clientX; ly = e.clientY;
 });
@@ -1660,7 +1662,10 @@ window.__BAZOOKA = {
     return {
       ready:true, phase:S.phase, score:S.score, best:S.best, stage:S.stage, name:S.name,
       rockets:S.rockets, targets:targetsLeft(), flying:!!rocket, pending:pending.length,
-      debris:chunks, fx:fx.length, chain, yaw:player.yaw, pitch:player.pitch
+      debris:chunks, fx:fx.length, chain, yaw:player.yaw, pitch:player.pitch,
+      x:player.x, z:player.z,
+      look: camera.getWorldDirection(lookScratch).toArray(),
+      body: modelScratch.set(0, 0, -1).applyQuaternion(rig.group.quaternion).toArray()
     };
   },
   fire:fireRocket
