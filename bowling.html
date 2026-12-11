@@ -573,6 +573,7 @@ function rollSound(on,speed=8){
 // ---------- Game state ----------
 const G={mode:'menu',players:[],cur:0,solo:true,bonus:false,phase:'idle',settle:0,fast:1,rollT:0,best:LS.get(HS_KEY,null),best100:LS.get(HP_KEY,null),beat:false,strikeRun:0};
 function startGame(names,solo){
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-bowling', title: 'Play Bowling', event: true}); } catch (e) {}
   G.tok=(G.tok||0)+1;
   G.players=names.map(n=>({name:n,rolls:[]}));G.cur=0;G.solo=solo;G.bonus=false;G.beat=false;
   buildWorld(false);setRack(false);makeBall(false);resize();
@@ -581,6 +582,7 @@ function startGame(names,solo){
   if(!solo)banner(`${G.players[0].name.toUpperCase()}`,'YOU\'RE UP',1200);
 }
 function startBonus(){
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-bowling', title: 'Play Bowling', event: true}); } catch (e) {}
   G.tok=(G.tok||0)+1;
   G.bonus=true;G.mode='bonus';buildWorld(true);resize();setRack(true);makeBall(true);
   showOv(null);$('hud').classList.add('hidden');$('hint').classList.remove('hidden');$('menuBtn').classList.remove('hidden');
@@ -864,5 +866,6 @@ G.phase='idle';
 $('loading').remove();
 requestAnimationFrame(loop);
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

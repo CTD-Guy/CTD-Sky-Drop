@@ -392,6 +392,7 @@ function noteBest(cm){
 }
 function clearRoundVisuals(){S.fx=[];S.splats=[];S.glass=[];S.shake=0;S.flash=0;S.cheer=0;}
 function startGame(){
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-bubble', title: 'Play Bubble Blow', event: true}); } catch (e) {}
   unlock();
   S.scores=[];
   S.newBest=false;
@@ -1096,5 +1097,6 @@ window.__game={
   setFreeze(v){S.freeze=v;}
 };
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

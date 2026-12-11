@@ -84,7 +84,7 @@ function draw(){if(st.pos>=st.deck.length)reshuffle();const i=st.deck[st.pos++];
 let word,cat,guessed,wrong,over,parts=[...document.querySelectorAll('.part')];
 parts.forEach(p=>{const l=Math.ceil(p.getTotalLength?p.getTotalLength():300);p.style.strokeDasharray=l;p.style.setProperty('--len',l);p.style.strokeDashoffset=l});
 const kb=$('kb');"QWERTYUIOPASDFGHJKLZXCVBNM".split('').forEach(c=>{const b=document.createElement('button');b.textContent=c;b.id='k'+c;b.onclick=()=>guess(c.toLowerCase());kb.appendChild(b)});
-function newGame(resume){if(!(resume&&st.cur)){st.cur={i:draw(),g:[],h:0};save()}
+function newGame(resume){const fresh=!(resume&&st.cur);if(fresh){st.cur={i:draw(),g:[],h:0};save();if(!resume){try{window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-hangman', title: 'Play Hangman', event: true})}catch(e){}}}
  const e=DATA.w[st.cur.i];word=e[0];cat=DATA.c[e[1]];guessed=new Set();wrong=0;over=false;
  document.body.classList.remove('won','lost');parts.forEach(p=>p.classList.remove('on'));
  kb.querySelectorAll('button').forEach(b=>{b.disabled=false;b.className=''});
@@ -117,4 +117,6 @@ let confId=0;function confetti(){const my=++confId;const cv=$('conf'),x=cv.getCo
  (function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.r)*10,p.y);x.rotate(p.r);x.fillRect(-4,-6,8,12);x.restore()});if(my===confId&&++t<180)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();}
 load();newGame(true);
 window.__hm={st:()=>st,word:()=>word,guess,newGame};
-</script></body></html>
+</script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

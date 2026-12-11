@@ -572,6 +572,7 @@ function start() {
   bank = loadBank(); upg = loadUpg();
   R = newRound();
   state = "play";
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-skydrop', title: 'Play Sky Drop', event: true}); } catch (e) {}
   renderUi();
 }
 function gameOver() {
@@ -1065,5 +1066,6 @@ window.__game = {
   get windBp() { return wind ? wind.bp.frequency.value : 0; }
 };
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

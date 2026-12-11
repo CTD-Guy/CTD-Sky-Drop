@@ -584,7 +584,7 @@ function setState(s){
  if(s==='select')refreshCards();
  if(s==='title')$('tBest').textContent=ls.get('ctdDogfightBest',0);
 }
-function startGame(){audioInit();newGame();setState('play');}
+function startGame(){try{window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-dogfight', title: 'Play Dogfight 1944', event: true})}catch(e){}audioInit();newGame();setState('play');}
 function gameOver(){
  const best=+ls.get('ctdDogfightBest',0),isNew=G.score>best;if(isNew)ls.set('ctdDogfightBest',G.score);
  $('oScore').textContent=G.score;$('oKills').textContent=G.kills;$('oWave').textContent=G.wave;$('oBest').textContent=Math.max(best,G.score);$('oNew').style.display=isNew&&G.score>0?'block':'none';
@@ -681,4 +681,5 @@ requestAnimationFrame(frame);
 window.__ctd={get state(){return state;},get G(){return G;},PLANES,inp,setState,startGame,get planeIdx(){return planeIdx;},set planeIdx(v){planeIdx=v;}};
 })();
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

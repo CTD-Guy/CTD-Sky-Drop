@@ -131,7 +131,7 @@ function targetMils(){return 4.2*Math.pow(100/D(),0.3);} // diameter mils
 function targetRadiusM(){return targetMils()/2*D()/1000;}
 function isSteel(){return D()>=500;}
 function windNow(){return S.windBase+0.6*Math.sin(S.t*0.37)+0.35*Math.sin(S.t*1.13+1);}
-function newStage(){S.hits=[];S.shotsFired=0;S.windBase=(Math.random()*2-1)*(1+S.stage*0.45);S.aimX=0;S.aimY=0;startIntro(newStage.retry);newStage.retry=false;updHUD();}
+function newStage(){try{window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-sniper', title: 'Play Sniper Range', event: true})}catch(e){}S.hits=[];S.shotsFired=0;S.windBase=(Math.random()*2-1)*(1+S.stage*0.45);S.aimX=0;S.aimY=0;startIntro(newStage.retry);newStage.retry=false;updHUD();}
 // ---------- audio ----------
 let AC=null;
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
@@ -387,4 +387,6 @@ $('go').addEventListener('click',()=>{unlockAudio();$('start').classList.add('hi
 $('rNext').addEventListener('click',()=>{unlockAudio();nextStage();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 updHUD();
-</script></body></html>
+</script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

@@ -612,6 +612,7 @@ function startRun(){
   startWind();startRound(performance.now());
 }
 function startRound(now){
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-quickdraw', title: 'Play Quick Draw', event: true}); } catch (e) {}
   var r=S.round,n=countFor(r),used=[];
   var ts=[],lead=baseRT(r)*(n>1?1.18:1)*rand(.95,1.05),gap=Math.max(190,340-r*6);
   for(var i=0;i<n;i++){ts.push(Math.round(Math.max(210,lead)+i*gap*rand(.9,1.1)))}
@@ -938,5 +939,6 @@ requestAnimationFrame(loop);
 })();
 
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -417,8 +417,10 @@ document.getElementById("floor").addEventListener("click", function (e) {
 document.getElementById("randomGame").addEventListener("click", function () {
   const g = GAMES[Math.floor(Math.random() * GAMES.length)];
   try { localStorage.setItem(LAST_KEY, g.id); } catch (err) {}
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'hub-random', title: 'Random game', event: true}); } catch (err) {}
   location.href = g.href;
 });
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

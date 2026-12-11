@@ -350,6 +350,7 @@ function autopilot(){ // test helper: steer toward the nearest swallowable thing
 // ---------- game flow ----------
 function showBanner(html, ms=1800){ const b=$('banner'); b.innerHTML=html; b.classList.add('show'); clearTimeout(showBanner.t); showBanner.t=setTimeout(()=>b.classList.remove('show'), ms); }
 function startGame(cont){
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-sinkhole', title: 'Play Sinkhole', event: true}); } catch (e) {}
   initAudio();
   let L = 1, sc = 0;
   if (cont){ try { const r = JSON.parse(store.get(K_RUN)||'null'); if (r && r.level>=1){ L = r.level|0; sc = r.score|0; } } catch(e){} }
@@ -675,5 +676,6 @@ resize(); genLevel(1); S.phase='menu'; S.cam.s = targetScale()*0.8; refreshMenu(
 window.__genL = L => { genLevel(L); S.phase = "play"; S.runScore0 = S.score; $("hud").classList.remove("hidden"); $("menu").classList.add("hidden"); updateHUD(true); };
 requestAnimationFrame(frame);
 </script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
