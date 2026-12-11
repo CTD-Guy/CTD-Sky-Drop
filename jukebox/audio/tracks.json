@@ -1,0 +1,146 @@
+[
+  {
+    "code": "A1",
+    "title": "America 250",
+    "filename": "a1-america-250.mp3",
+    "duration": 139.2,
+    "duration_formatted": "2:19",
+    "mp3_duration": 139.233,
+    "bytes": 1671149
+  },
+  {
+    "code": "A2",
+    "title": "California Fun",
+    "filename": "a2-california-fun.mp3",
+    "duration": 116.01,
+    "duration_formatted": "1:56",
+    "mp3_duration": 116.062,
+    "bytes": 1393102
+  },
+  {
+    "code": "A3",
+    "title": "Friday Night Fun",
+    "filename": "a3-friday-night-fun.mp3",
+    "duration": 218.005,
+    "duration_formatted": "3:38",
+    "mp3_duration": 218.044,
+    "bytes": 2616886
+  },
+  {
+    "code": "A4",
+    "title": "Good Enough",
+    "filename": "a4-good-enough.mp3",
+    "duration": 223.616,
+    "duration_formatted": "3:44",
+    "mp3_duration": 223.66,
+    "bytes": 2684282
+  },
+  {
+    "code": "A5",
+    "title": "Jesus Saves",
+    "filename": "a5-jesus-saves.mp3",
+    "duration": 287.616,
+    "duration_formatted": "4:48",
+    "mp3_duration": 287.66,
+    "bytes": 3452282
+  },
+  {
+    "code": "A6",
+    "title": "Last Call",
+    "filename": "a6-last-call.mp3",
+    "duration": 184.0,
+    "duration_formatted": "3:04",
+    "mp3_duration": 184.033,
+    "bytes": 2208749
+  },
+  {
+    "code": "A7",
+    "title": "Lazy Saturday",
+    "filename": "a7-lazy-saturday.mp3",
+    "duration": 194.816,
+    "duration_formatted": "3:15",
+    "mp3_duration": 194.847,
+    "bytes": 2338525
+  },
+  {
+    "code": "A8",
+    "title": "Let It Rain",
+    "filename": "a8-let-it-rain.mp3",
+    "duration": 117.2,
+    "duration_formatted": "1:57",
+    "mp3_duration": 117.238,
+    "bytes": 1407208
+  },
+  {
+    "code": "B1",
+    "title": "Let Loose",
+    "filename": "b1-let-loose.mp3",
+    "duration": 192.81,
+    "duration_formatted": "3:13",
+    "mp3_duration": 192.862,
+    "bytes": 2314702
+  },
+  {
+    "code": "B2",
+    "title": "Life Comes At You Fast, Slow Down",
+    "filename": "b2-life-comes-at-you-fast-slow-down.mp3",
+    "duration": 172.416,
+    "duration_formatted": "2:52",
+    "mp3_duration": 172.46,
+    "bytes": 2069882
+  },
+  {
+    "code": "B3",
+    "title": "Live Life Like a Muppet",
+    "filename": "b3-live-life-like-a-muppet.mp3",
+    "duration": 179.605,
+    "duration_formatted": "3:00",
+    "mp3_duration": 179.644,
+    "bytes": 2156086
+  },
+  {
+    "code": "B4",
+    "title": "Love",
+    "filename": "b4-love.mp3",
+    "duration": 228.416,
+    "duration_formatted": "3:48",
+    "mp3_duration": 228.467,
+    "bytes": 2741960
+  },
+  {
+    "code": "B5",
+    "title": "Saturday Night Anthem",
+    "filename": "b5-saturday-night-anthem.mp3",
+    "duration": 214.805,
+    "duration_formatted": "3:35",
+    "mp3_duration": 214.857,
+    "bytes": 2578643
+  },
+  {
+    "code": "B6",
+    "title": "Shades On",
+    "filename": "b6-shades-on.mp3",
+    "duration": 182.4,
+    "duration_formatted": "3:02",
+    "mp3_duration": 182.439,
+    "bytes": 2189627
+  },
+  {
+    "code": "B7",
+    "title": "Trumpet Highs and Lows",
+    "filename": "b7-trumpet-highs-and-lows.mp3",
+    "duration": 111.616,
+    "duration_formatted": "1:52",
+    "mp3_duration": 111.647,
+    "bytes": 1340125
+  },
+  {
+    "code": "B8",
+    "title": "Your Hand Against My Sleeve",
+    "filename": "b8-your-hand-against-my-sleeve.mp3",
+    "duration": 309.61,
+    "duration_formatted": "5:10",
+    "mp3_duration": 309.656,
+    "bytes": 3716223
+  }
+]
