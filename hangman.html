@@ -44,7 +44,9 @@ main{width:100%;max-width:900px;display:flex;flex-wrap:wrap;gap:12px;justify-con
 footer{font-size:12px;opacity:.85;padding:0 0 12px;text-align:center}
 footer a{color:var(--acc);font-weight:800;text-decoration:none}
 #conf{position:fixed;inset:0;pointer-events:none;z-index:6}
+a.arcade-back{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 8px);right:8px;padding:4px 8px;border-radius:999px;background:rgba(10,5,25,.72);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;border:1px solid rgba(255,255,255,.4);touch-action:manipulation}
 </style></head><body>
+<a class="arcade-back" href="./">Arcade</a>
 <header><h1>HANGMAN</h1><div class="sub">with @TheCriticalDri1</div></header>
 <div id="stats"><div class="st">Score<b id="sScore">0</b></div><div class="st">Streak<b id="sStreak">0</b></div><div class="st">Best<b id="sBest">0</b></div><div class="st">Won/Played<b id="sWP">0/0</b></div></div>
 <main>
@@ -63,7 +65,7 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none}
 <div id="tools"><button class="sm" id="hintBtn">💡 Hint (−5)</button><button class="sm" id="skipBtn">⏭ New word</button></div></div>
 </main>
 <div id="kb"></div>
-<footer>Type on your keyboard or tap the letters · <span id="left"></span><div>#CTDArcade · <a href="index.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a></div></footer>
+<footer>Type on your keyboard or tap the letters · <span id="left"></span><div>#CTDArcade · <a href="skydrop.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a></div></footer>
 <div id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovM"></p><p class="ans" id="ovA"></p><p id="ovS"></p><button class="btn" id="next">NEXT WORD ▶</button></div></div>
 <canvas id="conf"></canvas>
 <script>
@@ -82,7 +84,7 @@ function draw(){if(st.pos>=st.deck.length)reshuffle();const i=st.deck[st.pos++];
 let word,cat,guessed,wrong,over,parts=[...document.querySelectorAll('.part')];
 parts.forEach(p=>{const l=Math.ceil(p.getTotalLength?p.getTotalLength():300);p.style.strokeDasharray=l;p.style.setProperty('--len',l);p.style.strokeDashoffset=l});
 const kb=$('kb');"QWERTYUIOPASDFGHJKLZXCVBNM".split('').forEach(c=>{const b=document.createElement('button');b.textContent=c;b.id='k'+c;b.onclick=()=>guess(c.toLowerCase());kb.appendChild(b)});
-function newGame(resume){if(!(resume&&st.cur)){st.cur={i:draw(),g:[],h:0};save()}
+function newGame(resume){const fresh=!(resume&&st.cur);if(fresh){st.cur={i:draw(),g:[],h:0};save();if(!resume){try{window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'play-hangman', title: 'Play Hangman', event: true})}catch(e){}}}
  const e=DATA.w[st.cur.i];word=e[0];cat=DATA.c[e[1]];guessed=new Set();wrong=0;over=false;
  document.body.classList.remove('won','lost');parts.forEach(p=>p.classList.remove('on'));
  kb.querySelectorAll('button').forEach(b=>{b.disabled=false;b.className=''});
@@ -115,4 +117,6 @@ let confId=0;function confetti(){const my=++confId;const cv=$('conf'),x=cv.getCo
  (function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.r)*10,p.y);x.rotate(p.r);x.fillRect(-4,-6,8,12);x.restore()});if(my===confId&&++t<180)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();}
 load();newGame(true);
 window.__hm={st:()=>st,word:()=>word,guess,newGame};
-</script></body></html>
+</script>
+<script data-goatcounter="https://ctdarcade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
