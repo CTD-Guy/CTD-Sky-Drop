@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07060e">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Eight browser games in one arcade. Pick a cabinet and play.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,58 +13,33 @@
 <meta property="og:description" content="Eight browser games in one arcade. Pick a cabinet and play.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ctd-guy.github.io/CTD-Sky-Drop/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://ctd-guy.github.io/CTD-Sky-Drop/arcade/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="#CTDArcade">
 <meta name="twitter:description" content="Eight browser games in one arcade. Pick a cabinet and play.">
+<meta name="twitter:image" content="https://ctd-guy.github.io/CTD-Sky-Drop/arcade/og.jpg">
 <title>#CTDArcade</title>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root {
-  --bg: #07060e;
-  --ink: #f6f2ff;
-}
+:root { --bg: #000; }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+html, body { margin: 0; min-height: 100%; background: #000; overflow-x: hidden; }
 body {
-  color: var(--ink);
+  color: #f6f2ff;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background:
-    radial-gradient(900px 380px at 50% -8%, rgba(255, 45, 154, .38), transparent 58%),
-    radial-gradient(640px 320px at 92% 8%, rgba(54, 224, 255, .16), transparent 52%),
-    radial-gradient(520px 280px at 6% 18%, rgba(255, 196, 40, .1), transparent 50%),
-    var(--bg);
 }
-body::before {
-  content: "";
-  position: fixed;
-  left: -8%; right: -8%; bottom: -6vh;
-  height: 52vh;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 28%),
-    repeating-linear-gradient(90deg, rgba(140, 210, 255, .09) 0 1px, transparent 1px 70px),
-    repeating-linear-gradient(0deg, rgba(255, 80, 170, .06) 0 1px, transparent 1px 70px),
-    linear-gradient(180deg, #161226, #07060c 70%);
-  transform: perspective(640px) rotateX(62deg);
-  transform-origin: center bottom;
-  box-shadow: inset 0 30px 40px rgba(54, 224, 255, .05);
-}
-body::after {
-  content: "";
-  position: fixed;
-  left: 0; right: 0; top: 38%;
-  height: 90px;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 45, 154, .16), rgba(54, 224, 255, .05), transparent);
-}
-header, .floor, footer { position: relative; z-index: 1; }
 header {
+  position: relative;
+  z-index: 1;
   text-align: center;
-  padding: calc(18px + env(safe-area-inset-top)) 16px 8px;
+  padding: calc(18px + env(safe-area-inset-top)) 16px 10px;
+  background:
+    radial-gradient(680px 220px at 50% 0%, rgba(255, 45, 154, .42), transparent 70%),
+    radial-gradient(420px 160px at 50% 10%, rgba(54, 224, 255, .16), transparent 70%);
 }
 h1 {
   margin: 0;
@@ -106,162 +81,104 @@ h1 {
 }
 .random:hover { filter: brightness(1.12); }
 .random:active { transform: translateY(1px); }
-.random:focus-visible, .cab:focus-visible {
-  outline: 3px solid #36e0ff;
-  outline-offset: 3px;
-}
+.random:focus-visible, .cab:focus-visible { outline: 3px solid #36e0ff; outline-offset: 3px; }
 .cslot {
-  width: 22px;
-  height: 34px;
-  border-radius: 5px;
+  width: 22px; height: 34px; border-radius: 5px; position: relative; overflow: hidden; flex: none;
   background: linear-gradient(#3a2c10, #07060a);
   box-shadow: inset 0 0 0 2px #e0b84a;
-  position: relative;
-  overflow: hidden;
-  flex: none;
 }
 .cslot::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  top: 7px;
-  height: 16px;
-  border-radius: 2px;
-  background: #050308;
-  box-shadow: inset 0 2px 0 #000;
+  content: ""; position: absolute; left: 4px; right: 4px; top: 7px; height: 16px; border-radius: 2px; background: #050308;
 }
 .cslot::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 6px;
-  width: 14px;
-  height: 8px;
-  border-radius: 8px 8px 2px 2px;
+  content: ""; position: absolute; left: 4px; top: 6px; width: 14px; height: 8px; border-radius: 8px 8px 2px 2px;
   background: radial-gradient(circle at 50% 120%, #ffe9a0, #c48a10);
 }
 .cslot i {
-  position: absolute;
-  left: 4px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+  position: absolute; left: 4px; width: 14px; height: 14px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fff4c4, #e0a820 55%, #7a5810);
   animation: coinfall 2.4s ease-in infinite;
 }
 .floor {
   display: grid;
-  grid-template-columns: minmax(0, 460px);
-  justify-content: center;
-  gap: 64px 18px;
-  padding: 8px 10px 28px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 36px 20px;
+  padding: 8px 12px calc(28px + env(safe-area-inset-bottom));
+  background: #000;
 }
-
-.cab {
-  --cab: #16233f;
-  --side: #0d1830;
-  --trim: #36e0ff;
-  --m1: #7ec8f0;
-  --m2: #163e78;
-  --glow: rgba(126, 200, 240, .9);
-  --accent: #e8322b;
-  --b1: #e8322b;
-  --b2: #ffd23f;
-  --b3: #3ecf8e;
-  display: block;
+.slot {
+  width: min(80vw, 460px);
   position: relative;
+}
+.glow {
+  position: absolute;
+  z-index: 0;
+  left: 14%;
+  right: 14%;
+  bottom: 18%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--glow, rgba(255,255,255,.35)) 0%, transparent 72%);
+  filter: blur(8px);
+  pointer-events: none;
+  opacity: .85;
+}
+.cab {
+  position: relative;
+  z-index: 1;
+  display: block;
   text-decoration: none;
   color: inherit;
-  padding: 6px 10px 8px 0;
+  background: transparent;
+  border: 0;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.shade {
-  position: absolute;
-  z-index: 0;
-  left: 18%;
-  right: 6%;
-  bottom: 46px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0,0,0,.7), rgba(0,0,0,0) 72%);
-  pointer-events: none;
-}
-.machine {
-  position: relative;
-  height: 560px;
-}
-.side {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 132px;
-  height: 100%;
+.cab img {
   display: block;
-  z-index: 0;
-  overflow: visible;
-  pointer-events: none;
+  width: 100%;
+  height: auto;
+  background: #000;
+  transition: transform .18s ease;
 }
-.faces {
+.cab:hover img, .cab:active img { transform: translateY(-8px); }
+.cab:hover ~ .glow, .slot:hover .glow { opacity: 1; filter: blur(10px); }
+.plaque {
   position: relative;
   z-index: 1;
-  height: 100%;
-  margin-left: 78px;
-  display: grid;
-  grid-template-rows: 96px 176px 132px minmax(0, 1fr);
-}
-.marquee {
-  margin: 0 6px 0 28px;
-  min-height: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  margin: 8px 6px 0;
+  padding: 10px 12px 12px;
   text-align: center;
-  padding: 6px 8px 8px;
-  background: linear-gradient(180deg, #fff 0%, var(--m1) 38%, var(--m2));
-  border: 3px solid #111;
-  border-radius: 3px 8px 2px 2px;
-  box-shadow: 0 0 12px var(--glow), inset 0 0 16px rgba(255,255,255,.28);
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
+  background: rgba(16, 14, 24, .92);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
 }
-.cab.is-last .marquee { box-shadow: 0 0 8px #ffe14a, 0 0 16px var(--glow), inset 0 0 16px rgba(255,255,255,.3); }
-.bulbs { display: flex; justify-content: space-between; width: 100%; padding: 0 2px 3px; flex: none; }
-.bulbs i {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 4px #fff;
-  animation: bulb 1.15s ease-in-out infinite;
+.blurb {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 650;
+  color: #f4f0ff;
 }
-.bulbs i:nth-child(3n) { background: #ffe14a; box-shadow: 0 0 4px #ffe14a; }
-.bulbs i:nth-child(3n+1) { background: #ff4d8d; box-shadow: 0 0 4px #ff4d8d; }
-.mname {
-  display: block;
-  font-family: "Arial Black", Impact, "Segoe UI", system-ui, sans-serif;
-  font-weight: 900;
-  font-size: 22px;
-  letter-spacing: .04em;
-  line-height: .92;
-  color: #fff;
-  text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 8px rgba(255,255,255,.85);
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
 }
 .hiscore {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: .14em;
-  color: #fff;
+  letter-spacing: .12em;
+  color: #ffe9a2;
 }
-.hiscore.new { opacity: .8; }
+.hiscore.new { color: #c8c2d6; letter-spacing: .18em; }
 .last {
   display: inline-block;
-  margin-top: 3px;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: #1a1000;
   color: #ffe14a;
@@ -269,201 +186,39 @@ h1 {
   font-size: 10px;
   font-weight: 900;
   letter-spacing: .12em;
-  box-shadow: 0 0 6px #ffe14a;
-  animation: lastpulse 1.3s ease-in-out infinite;
+  box-shadow: 0 0 8px #ffe14a;
 }
-.hood {
-  min-height: 0;
-  margin: 8px 12px 0 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.bezel {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  padding: 14px 12px 12px;
-  border-radius: 10px;
-  background: #050608;
-  box-shadow: inset 0 0 0 3px #222, inset 0 10px 16px #000, 0 3px 0 #000;
-}
-.screen {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #000;
-  box-shadow: inset 0 0 0 3px #000, inset 0 0 18px rgba(0,0,0,.75);
-}
-.screen svg { display: block; width: 100%; height: 100%; }
-.glass {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(255,255,255,.05) 50%, transparent 50%),
-    linear-gradient(115deg, rgba(255,255,255,.22), transparent 40%);
-  background-size: 100% 3px, auto;
-}
-.deck {
-  min-height: 0;
-  margin: -4px -2px 0 36px;
-  display: flex;
-  flex-direction: column;
-  transform: perspective(340px) rotateX(36deg);
-  transform-origin: center top;
-  z-index: 3;
-}
-.deck-top {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 62px 1fr;
-  gap: 4px 8px;
-  align-items: center;
-  padding: 8px 10px 6px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.22), transparent 16px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 7px),
-    linear-gradient(180deg, #6a6a72, #2a2a30 40%, #16161a);
-  border: 3px solid #111;
-  border-bottom: 0;
-  border-top: 6px solid var(--trim);
-  box-shadow: inset 0 7px 0 rgba(255,255,255,.08);
-}
-.deck-lip {
-  height: 16px;
-  flex: none;
-  background: linear-gradient(#3a3a42, #0c0c10);
-  border: 3px solid #111;
-  border-top: 0;
-  border-bottom: 5px solid var(--trim);
-}
-.joy { position: relative; height: 58px; }
-.stick {
-  position: absolute;
-  left: 46%;
-  bottom: 12px;
-  width: 0; height: 0;
-  transform-origin: bottom center;
-  animation: sway 2.3s ease-in-out infinite;
-}
-.shaft {
-  position: absolute;
-  left: -4px; bottom: 0;
-  width: 7px; height: 28px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #eee, #333);
-}
-.ball {
-  position: absolute;
-  left: -12px; bottom: 22px;
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--accent) 46%, #140608);
-  box-shadow: 0 2px 0 #000;
-}
-.base {
-  position: absolute;
-  left: 4px; right: 16px; bottom: 2px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #888, #111 72%);
-  box-shadow: 0 0 0 3px #222;
-}
-.pbtns { display: flex; gap: 7px; justify-content: center; }
-.pbtns i {
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  box-shadow: inset 0 -4px 0 rgba(0,0,0,.35), 0 3px 0 #000;
-}
-.pbtns i:nth-child(1) { background: radial-gradient(circle at 35% 30%, #fff, var(--b1) 45%, #111); }
-.pbtns i:nth-child(2) { background: radial-gradient(circle at 35% 30%, #fff, var(--b2) 45%, #111); animation: blink 1.5s ease-in-out infinite; }
-.pbtns i:nth-child(3) { background: radial-gradient(circle at 35% 30%, #fff, var(--b3) 45%, #111); }
-.belly {
-  min-height: 0;
-  margin: 22px 18px 0 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-.door {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #9a9aa2, #3a3a42 46%, #1a1a1e);
-  box-shadow: inset 0 0 0 2px #111, inset 0 1px 0 rgba(255,255,255,.45);
-}
-.coin { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.coin b {
-  width: 12px; height: 12px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #ff4d4d 48%, #5a0c14);
-  box-shadow: 0 0 7px #ff4040;
-}
-.coin:nth-child(2) b {
-  background: radial-gradient(circle at 35% 30%, #fff, #ffe14a 48%, #7a5a08);
-  box-shadow: 0 0 7px #ffe14a;
-}
-.coin i {
-  display: block;
-  width: 14px; height: 20px;
-  border-radius: 2px;
-  background: #07080c;
-  box-shadow: inset 0 0 0 2px #e0c36a;
-}
-.insert {
+footer {
   text-align: center;
-  padding: 8px 4px;
-  border-radius: 2px;
-  background: linear-gradient(#fff1a8, #e09810);
-  color: #2a1600;
-  font: 900 11px/1.15 "Arial Black", Impact, system-ui, sans-serif;
-  letter-spacing: .06em;
-  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #6a4808;
-}
-.kick {
-  height: 26px;
-  margin-top: 8px;
-  background: linear-gradient(#7c7c86, #2c2c32 50%, #0c0c10);
-  border-top: 4px solid var(--trim);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.3);
-}
-.plaque {
-  display: block;
-  margin: 12px 8px 0 86px;
-  padding: 7px 10px;
-  text-align: center;
+  padding: 4px 16px calc(18px + env(safe-area-inset-bottom));
   font-size: 13px;
-  line-height: 1.3;
-  font-weight: 700;
-  color: #fff;
-  background: rgba(12, 10, 22, .88);
-  border: 1px solid rgba(255,255,255,.28);
-  border-radius: 8px;
+  color: #b7aec8;
+  background: #000;
 }
-@media (hover: hover) {
-  .cab:hover .machine { transform: translateY(-6px); }
+footer a { color: #7ef0ff; font-weight: 800; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+@keyframes coinfall {
+  0% { top: -16px; opacity: 0; }
+  18% { opacity: 1; }
+  62% { top: 16px; opacity: 1; }
+  100% { top: 24px; opacity: 0; }
 }
-.cab:active .machine { transform: translateY(2px); }
-@media (min-width: 760px) {
-  .floor { grid-template-columns: repeat(2, minmax(0, 440px)); gap: 72px 16px; padding-top: 16px; }
+@media (min-width: 700px) {
+  .floor { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 18px; max-width: 920px; margin: 0 auto; }
+  .slot { width: min(100%, 400px); }
 }
-@media (min-width: 1180px) {
-  .floor { grid-template-columns: repeat(4, minmax(0, 340px)); max-width: 1440px; margin: 0 auto; gap: 80px 12px; }
-  .machine { height: 500px; }
-  .side { width: 108px; }
-  .faces { margin-left: 62px; grid-template-rows: 84px 150px 116px minmax(0, 1fr); }
-  .mname { font-size: 28px; letter-spacing: .02em; }
-  .marquee { margin-left: 18px; }
-  .plaque { margin-left: 70px; font-size: 13px; }
+@media (min-width: 980px) {
+  .floor { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1100px; }
 }
-
+@media (min-width: 1200px) {
+  .floor { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1280px; gap: 48px 16px; }
+  .slot { width: min(100%, 280px); }
+  .blurb { font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .cab img { transition: none; }
+  .cab:hover img, .cab:active img { transform: none; }
+  .cslot i { animation: none; }
 }
 </style>
 </head>
@@ -483,7 +238,7 @@ h1 {
 <footer><a href="https://x.com/TheCriticalDri1">@TheCriticalDri1</a></footer>
 <script>
 "use strict";
-/* Add a 9th cabinet by appending one object to GAMES. */
+/* Add a 9th cabinet by appending one object to GAMES and dropping its picture in arcade/cabinets/. */
 const LAST_KEY = "ctdArcadeLast";
 
 function num(key) {
@@ -521,23 +276,7 @@ const GAMES = [
     name: "SKY DROP",
     href: "skydrop.html",
     blurb: "Jump, steer the wind, pop the chute, and stick the bullseye.",
-    colors: { cab: "#14325f", side: "#0c2244", trim: "#5eb0ff", m1: "#b7e6ff", m2: "#1a4e90", glow: "rgba(126,200,240,.9)", accent: "#e8322b", b1: "#e8322b", b2: "#ffd23f", b3: "#3ecf8e" },
-    glyph: '<path d="M11 2c-7 2-9 8-9 8h18s-2-6-9-8z" fill="#7ec8f0"/><path d="M4 10l7 8 7-8" fill="none" stroke="#f2fbff" stroke-width="1.2"/><circle cx="11" cy="20" r="2" fill="#f3c7a5"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="skySD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6f5"/><stop offset="1" stop-color="#d7f3ff"/></linearGradient></defs>
-      <rect width="320" height="180" fill="url(#skySD)"/>
-      <g><animateTransform attributeName="transform" type="translate" values="10 0; -26 0; 10 0" dur="8s" repeatCount="indefinite"/>
-        <ellipse cx="70" cy="36" rx="28" ry="12" fill="#fff"/><ellipse cx="92" cy="32" rx="16" ry="10" fill="#fff"/>
-        <ellipse cx="230" cy="54" rx="34" ry="13" fill="#fff" opacity=".92"/></g>
-      <rect y="146" width="320" height="34" fill="#3c9a4a"/><rect y="146" width="320" height="7" fill="#2c7438"/>
-      <g transform="translate(248 154)"><circle r="14" fill="#f6e7c8" stroke="#c45528" stroke-width="3"/><circle r="7" fill="#e23b2f"/><circle r="2.5" fill="#fff6d0"/></g>
-      <g><animateTransform attributeName="transform" type="translate" values="0 -28; 0 34; 0 -28" dur="3.6s" repeatCount="indefinite"/>
-        <path d="M78 48c18-22 52-22 70 0-12 10-23 12-35 12s-23-2-35-12z" fill="#e8322b"/>
-        <path d="M92 48l21 28M134 48l-21 28" stroke="#5a1a16" stroke-width="1.4" fill="none"/>
-        <circle cx="113" cy="80" r="5" fill="#f3c7a5"/>
-        <rect x="106" y="84" width="14" height="16" rx="3" fill="#2458b0"/>
-      </g>
-    </svg>`,
+    glow: "rgba(80, 170, 255, .85)",
     readScore() { const n = num("ctdSkyDropHS"); return n > 0 ? "BEST " + fmt(n) : null; }
   },
   {
@@ -545,25 +284,7 @@ const GAMES = [
     name: "SNIPER RANGE",
     href: "sniper.html",
     blurb: "Dial wind and elevation, hold your breath, and group five shots.",
-    colors: { cab: "#3d4630", side: "#2a3120", trim: "#d6b15e", m1: "#ffe08a", m2: "#8a6a22", glow: "rgba(255,210,80,.85)", accent: "#ef476f", b1: "#ef476f", b2: "#8ecae6", b3: "#06d6a0" },
-    glyph: '<circle cx="11" cy="11" r="7" fill="none" stroke="#ffd23f" stroke-width="1.6"/><path d="M11 2v4M11 16v4M2 11h4M16 11h4" stroke="#ffd23f" stroke-width="1.4"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="skySN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c9a0"/><stop offset="1" stop-color="#6f8f62"/></linearGradient></defs>
-      <rect width="320" height="180" fill="url(#skySN)"/>
-      <path d="M0 120l50-28 40 16 46-34 38 20 50-26 96 30v82H0z" fill="#3e5a34"/>
-      <path d="M0 146l70-16 50 12 60-18 140 22v34H0z" fill="#2c4226"/>
-      <g transform="translate(214 78)">
-        <circle r="16" fill="#f4efe4" stroke="#222" stroke-width="2"/>
-        <circle r="10" fill="#e24b4b"/><circle r="4" fill="#f6e27a"/>
-        <circle r="1.5" fill="#222"/>
-      </g>
-      <circle cx="160" cy="90" r="68" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="46"/>
-      <circle cx="160" cy="90" r="46" fill="none" stroke="#111" stroke-width="3"/>
-      <g><animateTransform attributeName="transform" type="rotate" values="-3 160 90; 4 160 90; -3 160 90" dur="2.8s" repeatCount="indefinite"/>
-        <path d="M160 52v28M160 100v28M122 90h28M170 90h28" stroke="#111" stroke-width="2"/>
-        <circle cx="160" cy="90" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
-      </g>
-    </svg>`,
+    glow: "rgba(214, 176, 90, .8)",
     readScore() {
       const s = num("ctdSniperBestScore");
       if (s > 0) return "BEST " + fmt(s);
@@ -576,21 +297,7 @@ const GAMES = [
     name: "HANGMAN",
     href: "hangman.html",
     blurb: "Guess the word one letter at a time before the figure is drawn.",
-    colors: { cab: "#2a1258", side: "#1a0a38", trim: "#ff3d7f", m1: "#ffb800", m2: "#c4266a", glow: "rgba(255,184,0,.8)", accent: "#ffb800", b1: "#ff3d7f", b2: "#ffb800", b3: "#2ee59d" },
-    glyph: '<path d="M5 20V4h10M8 4l4 4" fill="none" stroke="#ffb800" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="8" r="2" fill="none" stroke="#fff" stroke-width="1.2"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="180" fill="#24104a"/>
-      <path d="M48 160V28h92M58 28l28 24" fill="none" stroke="#c98b4a" stroke-width="8" stroke-linecap="round"/>
-      <line x1="140" y1="28" x2="140" y2="48" stroke="#e8d3a0" stroke-width="3"/>
-      <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220">
-        <animate attributeName="stroke-dashoffset" values="220;0;0;220" dur="4.5s" repeatCount="indefinite"/>
-        <circle cx="140" cy="66" r="16"/>
-        <path d="M140 82v42M140 96l-22 20M140 96l22 20M140 124l-16 28M140 124l16 28"/>
-      </g>
-      <g fill="none" stroke="#ffb800" stroke-width="5" stroke-linecap="round">
-        <path d="M196 150h22M230 150h22M264 150h22"/>
-      </g>
-    </svg>`,
+    glow: "rgba(180, 80, 255, .75)",
     readScore() {
       const score = jsonField("ctdHangman_v1", "score");
       if (score > 0) return "SCORE " + fmt(score);
@@ -603,23 +310,7 @@ const GAMES = [
     name: "BUBBLE BLOW",
     href: "bubble.html",
     blurb: "Blow the biggest bubble you can, then bank it before it pops.",
-    colors: { cab: "#4a1868", side: "#321046", trim: "#ff7ab0", m1: "#ff8ec4", m2: "#a31862", glow: "rgba(255,77,141,.85)", accent: "#ff4d8d", b1: "#ff7ab0", b2: "#ffd23f", b3: "#7eecc0" },
-    glyph: '<circle cx="11" cy="10" r="7" fill="#ff7ab0" stroke="#fff" stroke-width="1"/><circle cx="8" cy="8" r="2" fill="#fff" opacity=".7"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="180" fill="#5b2a86"/>
-      <rect y="128" width="320" height="52" fill="#3a1760"/>
-      <circle cx="46" cy="116" r="16" fill="#ffc7a1"/><rect x="34" y="130" width="24" height="28" rx="4" fill="#ef476f"/>
-      <circle cx="96" cy="120" r="14" fill="#8d5524"/><rect x="86" y="132" width="20" height="26" rx="4" fill="#ffd23f"/>
-      <circle cx="250" cy="118" r="15" fill="#e0a878"/><rect x="238" y="130" width="24" height="28" rx="4" fill="#4cc9f0"/>
-      <g transform="translate(168 108)">
-        <circle cy="18" r="14" fill="#f3c7a5"/>
-        <rect x="-12" y="30" width="24" height="28" rx="5" fill="#ff4d8d"/>
-        <g><animateTransform attributeName="transform" type="scale" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/>
-          <circle cy="-16" r="34" fill="#ff7ab0" opacity=".92"/>
-          <ellipse cx="-12" cy="-28" rx="12" ry="7" fill="#fff" opacity=".55"/>
-        </g>
-      </g>
-    </svg>`,
+    glow: "rgba(255, 80, 160, .8)",
     readScore() {
       const n = num("ctdBubbleBest");
       if (!(n > 0)) return null;
@@ -632,25 +323,7 @@ const GAMES = [
     name: "DOGFIGHT 1944",
     href: "dogfight.html",
     blurb: "Fly a 1944 fighter, shoot the waves, and stay airborne.",
-    colors: { cab: "#243044", side: "#16202e", trim: "#ffb800", m1: "#ffd56a", m2: "#b4532a", glow: "rgba(255,184,0,.8)", accent: "#ff3d7f", b1: "#ff3d7f", b2: "#ffb800", b3: "#7ec8ff" },
-    glyph: '<path d="M2 12h8l4-6 4 6h4l-6 3 2 5-4-2-4 2 2-5z" fill="#ffb800"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="skyDF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec9ef"/><stop offset="1" stop-color="#d7eef8"/></linearGradient></defs>
-      <rect width="320" height="180" fill="url(#skyDF)"/>
-      <ellipse cx="60" cy="40" rx="36" ry="12" fill="#fff" opacity=".85"/>
-      <ellipse cx="250" cy="30" rx="42" ry="13" fill="#fff"/>
-      <g><animateTransform attributeName="transform" type="translate" values="-20 70; 200 40; -20 70" dur="4.2s" repeatCount="indefinite"/>
-        <path d="M0 8h34l10-12 8 12h16l-14 6 6 10-10-4-10 4 4-10z" fill="#3d5c3a" stroke="#1c2a16" stroke-width="1"/>
-        <circle cx="28" cy="8" r="4" fill="#c0392b"/><circle cx="28" cy="8" r="2" fill="#f4e27a"/>
-      </g>
-      <g><animateTransform attributeName="transform" type="translate" values="250 96; 40 120; 250 96" dur="5s" repeatCount="indefinite"/>
-        <path d="M0 8h30l8-10 7 10h12l-12 5 5 8-8-3-8 3 3-8z" fill="#6a7078" stroke="#222" stroke-width="1"/>
-      </g>
-      <g stroke="#fff3a0" stroke-width="2" stroke-linecap="round" opacity=".8">
-        <animate attributeName="opacity" values=".15;.9;.15" dur="1.2s" repeatCount="indefinite"/>
-        <path d="M120 100l16-6M132 108l14-4M126 92l12-8"/>
-      </g>
-    </svg>`,
+    glow: "rgba(90, 170, 230, .8)",
     readScore() { const n = num("ctdDogfightBest"); return n > 0 ? "BEST " + fmt(n) : null; }
   },
   {
@@ -658,25 +331,7 @@ const GAMES = [
     name: "BOWLING",
     href: "bowling.html",
     blurb: "Line up, swing the ball, and chase strikes down the saloon lane.",
-    colors: { cab: "#3a1424", side: "#240c16", trim: "#ff3fa4", m1: "#ff8ec8", m2: "#9a2060", glow: "rgba(255,63,164,.85)", accent: "#ffb347", b1: "#ff3fa4", b2: "#36e0ff", b3: "#ffb347" },
-    glyph: '<circle cx="8" cy="14" r="5" fill="#222"/><path d="M15 6l3 14h-2l-1-14z" fill="#fff"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="180" fill="#1a0c12"/>
-      <path d="M70 0h180l40 180H30z" fill="#c9844a"/>
-      <path d="M118 0h84l18 180h-120z" fill="#e7b56a"/>
-      <path d="M154 0h12l4 180h-20z" fill="#f3d7a2" opacity=".7"/>
-      <g transform="translate(160 36)">
-        <g fill="#fff" stroke="#c23b4a" stroke-width="2">
-          <circle cx="-16" cy="8" r="7"/><circle cx="0" cy="8" r="7"/><circle cx="16" cy="8" r="7"/>
-          <circle cx="-8" cy="22" r="7"/><circle cx="8" cy="22" r="7"/>
-          <circle cx="0" cy="36" r="7"/>
-        </g>
-      </g>
-      <g><animateTransform attributeName="transform" type="translate" values="0 0; 0 -78; 0 0" dur="2.4s" repeatCount="indefinite"/>
-        <circle cx="160" cy="168" r="14" fill="#1a1a1a"/>
-        <circle cx="155" cy="164" r="3" fill="#444"/>
-      </g>
-    </svg>`,
+    glow: "rgba(255, 70, 90, .75)",
     readScore() {
       const n = jsonNum("ctdBowlBest");
       return n == null || n < 0 ? null : "BEST " + fmt(n);
@@ -687,25 +342,7 @@ const GAMES = [
     name: "SINKHOLE",
     href: "sinkhole.html",
     blurb: "Slide a growing hole through town and swallow everything smaller.",
-    colors: { cab: "#6a4324", side: "#4a2c16", trim: "#ffb347", m1: "#ffd08a", m2: "#a85a22", glow: "rgba(255,179,71,.85)", accent: "#c8562a", b1: "#c8562a", b2: "#ffb347", b3: "#e8c58a" },
-    glyph: '<ellipse cx="11" cy="12" rx="8" ry="5" fill="#2a1608" stroke="#ffb347" stroke-width="1.3"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="180" fill="#e7c48a"/>
-      <rect y="118" width="320" height="62" fill="#d7ad6c"/>
-      <rect x="28" y="78" width="46" height="52" fill="#8d4b2b"/><polygon points="24,78 51,52 78,78" fill="#6e3420"/>
-      <rect x="118" y="64" width="54" height="66" fill="#c45a32"/><rect x="136" y="40" width="18" height="28" fill="#f2e2c4"/>
-      <rect x="214" y="86" width="70" height="44" fill="#a86432"/><polygon points="208,86 249,60 290,86" fill="#7a3e22"/>
-      <circle cx="250" cy="104" r="6" fill="#ffd27a"/>
-      <g transform="translate(156 132)">
-        <g><animateTransform attributeName="transform" type="scale" values="0.45;1.15;0.45" dur="3s" repeatCount="indefinite"/>
-          <ellipse rx="54" ry="20" fill="#2a1608"/>
-          <ellipse rx="28" ry="10" fill="#140b06"/>
-        </g>
-      </g>
-      <g><animateTransform attributeName="transform" type="translate" values="20 0; -10 8; 20 0" dur="3.2s" repeatCount="indefinite"/>
-        <circle cx="70" cy="128" r="7" fill="#6b4423"/><circle cx="62" cy="126" r="5" fill="#c4a06a"/>
-      </g>
-    </svg>`,
+    glow: "rgba(210, 160, 90, .75)",
     readScore() {
       const s = num("ctdSinkholeBestScore");
       if (s > 0) return "BEST " + fmt(s);
@@ -718,30 +355,7 @@ const GAMES = [
     name: "QUICK DRAW",
     href: "quickdraw.html",
     blurb: "Wait for the bell, then draw faster than the outlaws.",
-    colors: { cab: "#4a2a16", side: "#2e180c", trim: "#ffc24b", m1: "#ffd98a", m2: "#c45a1a", glow: "rgba(255,160,40,.9)", accent: "#d2431f", b1: "#d2431f", b2: "#ffc24b", b3: "#fff1d0" },
-    glyph: '<circle cx="11" cy="8" r="4" fill="#ffc24b"/><path d="M11 12v6M7 20h8" stroke="#ffc24b" stroke-width="1.6" stroke-linecap="round"/>',
-    screen: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="skyQD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a05a"/><stop offset="1" stop-color="#f6d7a4"/></linearGradient></defs>
-      <rect width="320" height="180" fill="url(#skyQD)"/>
-      <circle cx="250" cy="42" r="22" fill="#ffe08a"/>
-      <rect y="132" width="320" height="48" fill="#c48a52"/>
-      <rect x="36" y="70" width="54" height="70" fill="#8a4a2c"/><polygon points="30,70 63,46 96,70" fill="#6e3420"/>
-      <rect x="230" y="78" width="58" height="62" fill="#a85a30"/>
-      <path d="M248 78v-22" stroke="#5a3218" stroke-width="3"/>
-      <g><animate attributeName="opacity" values="1;.25;1" dur="1.1s" repeatCount="indefinite"/>
-        <circle cx="248" cy="50" r="6" fill="#ffe9b0" stroke="#6a4018" stroke-width="2"/>
-      </g>
-      <g fill="#2a140c">
-        <ellipse cx="118" cy="112" rx="12" ry="14"/>
-        <rect x="108" y="124" width="20" height="28" rx="3"/>
-        <ellipse cx="196" cy="110" rx="12" ry="14"/>
-        <rect x="186" y="122" width="20" height="30" rx="3"/>
-      </g>
-      <g font-family="system-ui,sans-serif" font-size="28" font-weight="900" fill="#fff6e4" text-anchor="middle">
-        <animate attributeName="opacity" values="0;0;1;1;0" dur="2.8s" repeatCount="indefinite"/>
-        <text x="160" y="64">DRAW</text>
-      </g>
-    </svg>`,
+    glow: "rgba(255, 140, 40, .8)",
     readScore() {
       const streak = jsonField("ctdQuickDraw_v1", "bestStreak");
       if (streak > 0) return "STREAK " + fmt(streak);
@@ -751,38 +365,6 @@ const GAMES = [
   }
 ];
 
-function bulbs() {
-  return Array.from({ length: 11 }, function (_, i) {
-    return '<i style="animation-delay:' + ((i % 4) * 0.16) + 's"></i>';
-  }).join("");
-}
-function sideArt(glyph, id) {
-  const pid = "pat-" + id;
-  const cid = "cut-" + id;
-  const gid = "sh-" + id;
-  /* x: 0 = back of the cabinet, 120 = toward the player. y: 0 = top, 600 = floor. */
-  const pts = [[18,10],[86,0],[112,98],[64,114],[48,286],[116,304],[120,404],[78,420],[78,592],[20,592],[20,10]];
-  const points = pts.map(function (p) { return p.join(","); }).join(" ");
-  const edge = [[86,0],[112,98],[64,114],[48,286],[116,304],[120,404],[78,420],[78,592]].map(function (p) { return p.join(","); }).join(" ");
-  return '<svg class="side" viewBox="0 0 120 600" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs>' +
-      '<pattern id="' + pid + '" width="34" height="42" patternUnits="userSpaceOnUse"><g transform="translate(6,6)">' + glyph + '</g></pattern>' +
-      '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="#000" stop-opacity="0.62"/>' +
-        '<stop offset="0.78" stop-color="#000" stop-opacity="0"/>' +
-        '<stop offset="1" stop-color="#fff" stop-opacity="0.14"/>' +
-      '</linearGradient>' +
-      '<clipPath id="' + cid + '"><polygon points="' + points + '"/></clipPath>' +
-    '</defs>' +
-    '<polygon points="' + points + '" fill="var(--side)"/>' +
-    '<g clip-path="url(#' + cid + ')">' +
-      '<rect width="120" height="600" fill="url(#' + pid + ')"/>' +
-      '<rect width="120" height="600" fill="url(#' + gid + ')"/>' +
-    '</g>' +
-    '<polyline points="' + edge + '" fill="none" stroke="#111" stroke-width="7" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/>' +
-    '<polyline points="' + edge + '" fill="none" stroke="var(--trim)" stroke-width="3.5" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/>' +
-  '</svg>';
-}
 function safeScore(g) {
   try { return g.readScore() || null; } catch (e) { return null; }
 }
@@ -794,74 +376,37 @@ function ordered() {
   if (i > 0) list.unshift(list.splice(i, 1)[0]);
   return { list: list, last: i >= 0 ? last : null };
 }
-function fitName(el) {
-  const marquee = el.parentElement;
-  const max = Math.max(48, marquee.clientWidth - 14);
-  const cap = Math.min(46, Math.floor(marquee.clientHeight * 0.5));
-  let size = 16;
-  el.style.whiteSpace = "nowrap";
-  el.style.fontWeight = "900";
-  el.style.letterSpacing = "0.03em";
-  while (size < cap) {
-    el.style.fontSize = (size + 1) + "px";
-    if (el.scrollWidth > max) break;
-    size += 1;
-  }
-  el.style.fontSize = size + "px";
-}
 function paint() {
   const floor = document.getElementById("floor");
   const pack = ordered();
   floor.replaceChildren();
   pack.list.forEach(function (g, index) {
     const score = safeScore(g);
-    const a = document.createElement("a");
-    a.className = "cab" + (g.id === pack.last ? " is-last" : "");
-    a.href = g.href;
-    a.dataset.id = g.id;
-    a.style.animationDelay = (index * 0.12) + "s";
-    Object.keys(g.colors).forEach(function (k) { a.style.setProperty("--" + k, g.colors[k]); });
-    a.innerHTML =
-      '<span class="shade" aria-hidden="true"></span>' +
-      '<span class="machine">' +
-        sideArt(g.glyph, g.id) +
-        '<span class="faces">' +
-          '<span class="marquee"><span class="bulbs" aria-hidden="true">' + bulbs() + '</span>' +
-            '<span class="mname"></span><span class="hiscore"></span>' +
-            (g.id === pack.last ? '<span class="last">LAST PLAYED</span>' : '') +
-          '</span>' +
-          '<span class="hood">' +
-            '<span class="bezel"><span class="screen">' + g.screen + '<span class="glass" aria-hidden="true"></span></span></span>' +
-          '</span>' +
-          '<span class="deck">' +
-            '<span class="deck-top">' +
-              '<span class="joy" aria-hidden="true"><span class="stick"><i class="shaft"></i><i class="ball"></i></span><i class="base"></i></span>' +
-              '<span class="pbtns" aria-hidden="true"><i></i><i></i><i></i></span>' +
-            '</span>' +
-            '<span class="deck-lip" aria-hidden="true"></span>' +
-          '</span>' +
-          '<span class="belly">' +
-            '<span class="door">' +
-              '<span class="coin" aria-hidden="true"><b></b><i></i></span>' +
-              '<span class="coin" aria-hidden="true"><b></b><i></i></span>' +
-              '<span class="insert">INSERT COIN / PLAY</span>' +
-            '</span>' +
-            '<span class="kick" aria-hidden="true"></span>' +
-          '</span>' +
-        '</span>' +
-      '</span>' +
-      '<span class="plaque blurb"></span>';
-    a.querySelector(".mname").textContent = g.name;
-    a.querySelector(".blurb").textContent = g.blurb;
-    const hs = a.querySelector(".hiscore");
+    const slot = document.createElement("div");
+    slot.className = "slot" + (g.id === pack.last ? " is-last" : "");
+    slot.style.setProperty("--glow", g.glow);
+    const src = "arcade/cabinets/" + g.id + ".";
+    slot.innerHTML =
+      '<span class="glow" aria-hidden="true"></span>' +
+      '<a class="cab" href="' + g.href + '" data-id="' + g.id + '">' +
+        '<picture>' +
+          '<source type="image/webp" srcset="' + src + 'webp">' +
+          '<img src="' + src + 'jpg" alt="' + g.name + '" width="600" height="800" decoding="async"' +
+            (index === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '>' +
+        '</picture>' +
+      '</a>' +
+      '<div class="plaque">' +
+        '<p class="blurb"></p>' +
+        '<div class="meta"><span class="hiscore"></span>' +
+          (g.id === pack.last ? '<span class="last">LAST PLAYED</span>' : '') +
+        '</div>' +
+      '</div>';
+    slot.querySelector(".blurb").textContent = g.blurb;
+    const hs = slot.querySelector(".hiscore");
     hs.textContent = score || "NEW";
     if (!score) hs.classList.add("new");
-    floor.appendChild(a);
+    floor.appendChild(slot);
   });
-  floor.querySelectorAll(".mname").forEach(fitName);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    floor.querySelectorAll("animate, animateTransform").forEach(function (n) { n.remove(); });
-  }
 }
 paint();
 document.getElementById("floor").addEventListener("click", function (e) {
