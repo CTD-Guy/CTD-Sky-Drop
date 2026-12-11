@@ -51,9 +51,11 @@ input.nm{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;font:600 16p
 .final{font-size:15px;margin:4px 0}
 .big{font-size:56px;font-weight:900;color:var(--amber);text-shadow:0 0 18px rgba(255,179,71,.8);margin:4px 0}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:#140c10;font-weight:800;letter-spacing:2px;color:#ffd9ec}
+a.arcade-back{position:fixed;z-index:30;left:8px;top:calc(env(safe-area-inset-top) + 118px);padding:4px 8px;border-radius:999px;background:rgba(20,10,16,.72);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;border:1px solid rgba(255,255,255,.35);touch-action:manipulation}
 </style>
 </head>
 <body>
+<a class="arcade-back" href="./">Arcade</a>
 <canvas id="c"></canvas>
 <div id="loading">LOADING LANES…</div>
 <div id="hud" class="hidden"><div id="card"></div><div id="players"></div></div>
@@ -72,7 +74,7 @@ input.nm{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;font:600 16p
   <div class="stat">High score: <b id="hsVal">—</b></div>
   <div class="stat">100-PIN best: <b id="hpVal">—</b></div>
   <div class="stat" style="font-size:12px;color:#c9a9b9">Beat your solo high score to unlock the 100-PIN TRY</div>
-  <div class="arcade">#CTDArcade · <a href="index.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a></div>
+  <div class="arcade">#CTDArcade · <a href="skydrop.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a></div>
 </div></div>
 
 <div id="party" class="ov hidden"><div class="panel">

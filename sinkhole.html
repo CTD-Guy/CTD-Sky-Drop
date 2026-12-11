@@ -47,9 +47,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .arcade{margin-top:14px;font-size:12px;color:#c9a98f}
 .arcade a{color:var(--amber);font-weight:700;text-decoration:none}
 @media (min-width:1100px) and (min-height:700px){.pill{font-size:20px;padding:7px 16px}#town{font-size:14px}#barwrap{height:20px;max-width:900px}#hudrow{max-width:900px}#bartxt{font-size:13px;line-height:20px}#badge{font-size:22px;padding:7px 14px}.ib{font-size:20px;min-width:50px}#btns{top:calc(env(safe-area-inset-top) + 80px)}#combo{font-size:28px;top:90px}}
+a.arcade-back{position:fixed;z-index:40;right:10px;top:calc(env(safe-area-inset-top) + 150px);padding:4px 8px;border-radius:999px;background:rgba(26,15,8,.78);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;border:1px solid rgba(255,179,71,.7);touch-action:manipulation}
+@media (min-width:1100px) and (min-height:700px){a.arcade-back{top:calc(env(safe-area-inset-top) + 176px)}}
 </style>
 </head>
 <body>
+<a class="arcade-back" href="./">Arcade</a>
 <canvas id="c"></canvas>
 <div id="hud" class="hidden">
   <div id="hudrow">
@@ -74,7 +77,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   <div class="stat">Best level: <b id="bestLvl">—</b> · Best score: <b id="bestScore">—</b></div>
   <div class="how"><b>How to play:</b> drag anywhere (or use arrow keys / WASD) to slide your sinkhole around town. Anything smaller than the hole falls in and makes it bigger: tumbleweeds and chickens first, then barrels, horses, outlaws, wagons, and finally the saloon, the bank and the church. Swallow 80% of the town and the ground cracks open into the next, bigger town. No timer. No last level.</div>
   <a class="btn alt" href="index.html">BACK TO ARCADE</a>
-  <div class="arcade">#CTDArcade · <a href="index.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a> · <a href="bowling.html">Bowling</a></div>
+  <div class="arcade">#CTDArcade · <a href="skydrop.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a> · <a href="dogfight.html">CTD Dogfight 1944</a> · <a href="bowling.html">Bowling</a></div>
 </div></div>
 
 <div id="pause" class="ov hidden"><div class="panel">

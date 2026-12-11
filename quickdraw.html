@@ -26,7 +26,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#120a06;color:var(--cream);font-family:var(--font);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hidden{display:none!important}
-#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;z-index:6;pointer-events:none}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;z-index:15;pointer-events:none}
 #top>*{pointer-events:auto}
 .pill{background:rgba(26,14,8,.78);border:1px solid rgba(255,194,75,.55);border-radius:999px;color:var(--cream);font-weight:800;font-size:13px;padding:7px 12px;text-decoration:none;line-height:1;touch-action:manipulation;cursor:pointer}
 #chips{display:flex;gap:5px;order:3;flex-basis:100%;justify-content:center;pointer-events:none}
@@ -60,7 +60,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #badge{position:fixed;right:calc(env(safe-area-inset-right) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:7;pointer-events:none;text-align:center;background:rgba(18,10,6,.86);border:2px solid var(--gold);border-radius:12px;padding:5px 12px 4px;box-shadow:0 0 14px rgba(255,194,75,.5)}
 #badge b{display:block;font-size:20px;font-weight:900;letter-spacing:.5px;line-height:1.05;color:var(--gold);text-shadow:0 0 10px rgba(255,150,40,.8),0 2px 0 #000}
 #badge small{font-size:10px;color:#ffe6b0;font-weight:700}
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:14px;background:radial-gradient(ellipse at center,rgba(30,14,6,.55),rgba(10,5,2,.88))}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:calc(env(safe-area-inset-top) + 100px) 14px 14px;background:radial-gradient(ellipse at center,rgba(30,14,6,.55),rgba(10,5,2,.88))}
+@media (min-aspect-ratio:11/10){.ov{padding-top:calc(env(safe-area-inset-top) + 56px)}}
 .panel{width:min(440px,100%);max-height:100%;overflow:auto;text-align:center;background:rgba(26,14,8,.78);border:2px solid var(--gold);border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 30px rgba(255,150,40,.35)}
 h1{margin:0;font-family:var(--slab);font-weight:900;font-size:clamp(44px,min(15vw,20vh),96px);line-height:.95;letter-spacing:3px;color:var(--cream);text-shadow:0 4px 0 #6a2208,0 0 26px rgba(255,140,40,.8)}
 @media (min-aspect-ratio:11/10){h1 br{display:none}h1{font-size:clamp(40px,min(9vw,17vh),90px)}}
@@ -88,7 +89,7 @@ h1{margin:0;font-family:var(--slab);font-weight:900;font-size:clamp(44px,min(15v
 <canvas id="c"></canvas>
 <div id="loading">LOADING TOMBSTONE…</div>
 <div id="top">
-  <a class="pill" id="back" href="https://ctd-guy.github.io/CTD-Sky-Drop/">◀ Arcade</a>
+  <a class="pill" id="back" href="./">◀ Arcade</a>
   <div id="chips">
     <div class="chip"><small>ROUND</small><b id="hRound">1</b></div>
     <div class="chip"><small>STREAK</small><b id="hStreak">0</b></div>
@@ -115,7 +116,7 @@ h1{margin:0;font-family:var(--slab);font-weight:900;font-size:clamp(44px,min(15v
     </ul>
     <div class="stats"><div class="stat"><small>BEST STREAK</small><b id="sBest">0</b></div><div class="stat"><small>FASTEST DRAW</small><b id="sFast">--</b></div></div>
     <button class="btn" id="go">START DUEL</button>
-    <a class="btn alt" href="https://ctd-guy.github.io/CTD-Sky-Drop/">Back to Arcade</a>
+    <a class="btn alt" href="./">Back to Arcade</a>
   </div>
 </div>
 
@@ -135,7 +136,7 @@ h1{margin:0;font-family:var(--slab);font-weight:900;font-size:clamp(44px,min(15v
     <div id="overFlags"></div>
     <div id="overLine"></div>
     <button class="btn" id="again">DRAW AGAIN</button>
-    <a class="btn alt" href="https://ctd-guy.github.io/CTD-Sky-Drop/">Back to Arcade</a>
+    <a class="btn alt" href="./">Back to Arcade</a>
   </div>
 </div>
 <script>

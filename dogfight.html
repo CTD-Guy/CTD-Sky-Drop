@@ -61,12 +61,14 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none;touch-action:mani
 #boostBtn{right:calc(env(safe-area-inset-right) + 134px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:76px;height:76px;background:rgba(255,184,0,.5);font-size:13px}
 .tb.on{filter:brightness(1.5);transform:scale(.94)}
 .card,.btn,button,footer a{touch-action:manipulation}
+a.arcade-back{position:fixed;z-index:40;top:calc(var(--vy, 0px) + env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 56px);padding:4px 8px;border-radius:999px;background:rgba(10,5,25,.62);color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;border:1px solid rgba(255,255,255,.4);touch-action:manipulation}
 @media (max-width:960px){
   #select.show{padding-top:calc(54px + env(safe-area-inset-top))}
   #select.show #cards{min-height:0;overflow-y:auto;width:100%;align-self:stretch;-webkit-overflow-scrolling:touch;padding:12px 6px 14px}
   #select.show .row{flex:none}
 }
 </style></head><body>
+<a class="arcade-back" href="./">Arcade</a>
 <canvas id="c"></canvas>
 <button id="muteBtn" aria-label="Mute">🔊</button>
 <div id="topbtns"><button id="pauseBtn" aria-label="Pause">⏸</button></div>
@@ -79,7 +81,7 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none;touch-action:mani
   <div class="best">High score: <b id="tBest">0</b></div>
   <div class="how" id="howKb"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> turn · <kbd>↑</kbd>/<kbd>W</kbd> boost · <kbd>↓</kbd>/<kbd>S</kbd> brake<br><kbd>SPACE</kbd> fire · <kbd>P</kbd> pause · <kbd>M</kbd> mute</div>
   <div class="how" id="howTouch" style="display:none">Drag the left side to steer · hold <b>FIRE</b> to shoot · hold <b>BOOST</b> to speed up</div>
-  <footer>#CTDArcade · <a href="index.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a></footer>
+  <footer>#CTDArcade · <a href="skydrop.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a></footer>
 </div>
 
 <div id="select" class="scr">
@@ -97,7 +99,7 @@ footer a{color:var(--acc);font-weight:800;text-decoration:none;touch-action:mani
     <p class="nb" id="oNew" style="display:none">🏆 NEW HIGH SCORE!</p>
     <div class="row"><button class="btn" id="againBtn">✈ FLY AGAIN</button></div>
     <div class="row"><button class="btn ghost" id="changeBtn">Change plane</button><button class="btn ghost" id="menuBtn">Title</button></div>
-    <footer>#CTDArcade · <a href="index.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a></footer>
+    <footer>#CTDArcade · <a href="skydrop.html">Sky Drop</a> · <a href="sniper.html">Sniper Range</a> · <a href="hangman.html">Hangman</a> · <a href="bubble.html">Bubble Blow</a></footer>
   </div>
 </div>
 
