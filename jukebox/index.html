@@ -20,26 +20,37 @@ try {
 @font-face { font-family: Oswald; src: url("fonts/oswald-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: Oswald; src: url("fonts/oswald-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #0b0b0d; overflow-x: hidden; }
+html, body { margin: 0; height: 100%; height: 100dvh; background: #0b0b0d; overflow-x: hidden; }
 body {
   color: #fff6ea;
   font-family: Oswald, "Avenir Next Condensed", "Arial Narrow", sans-serif;
-  display: flex; flex-direction: column;
+  height: 100dvh;
   overflow: hidden;
 }
 button, input { font: inherit; touch-action: manipulation; }
 :focus-visible { outline: 2px solid #e7c56a; outline-offset: 1px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 
+.stage-scroll {
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--bar-h, 160px) + 32px + env(safe-area-inset-bottom, 0px));
+  background: #0b0b0d;
+}
+body.is-closeup .stage-scroll {
+  overflow: hidden;
+  padding-bottom: 0;
+}
 .hero {
   position: relative;
-  flex: none;
   height: 368px;
   overflow: hidden;
   background: #0b0b0d;
   transition: height 0.55s ease-in-out;
 }
-body.is-closeup .hero { height: var(--close-h, 70vh); }
+body.is-closeup .hero { height: var(--close-h, 70dvh); }
 .plate {
   position: absolute;
   top: 0; left: 50%;
@@ -86,9 +97,8 @@ body.is-playing .glass {
 
 /* Measured inner amber wells, inset just inside the chrome. */
 .selector {
-  flex: 1; min-height: 0;
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
   display: flex; flex-direction: column;
   padding: 8px 4.5% 8px;
   background:
@@ -97,7 +107,10 @@ body.is-playing .glass {
   box-shadow: inset 0 8px 12px rgba(0,0,0,.28);
   transition: opacity 0.45s ease;
 }
-body.is-closeup .selector { opacity: 0; pointer-events: none; }
+body.is-closeup .selector {
+  height: 0; min-height: 0; margin: 0; padding: 0;
+  opacity: 0; overflow: hidden; pointer-events: none;
+}
 .album-bar {
   flex: none;
   align-self: center;
@@ -200,13 +213,15 @@ body.is-playing .tube i, body.is-playing .utube i { animation-duration: 2.8s; op
 }
 
 .transport {
-  position: relative;
+  position: fixed;
   z-index: 4;
-  flex: none;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 8px 10px; align-items: center;
-  margin: 6px auto 8px;
+  margin: 0;
   width: min(820px, calc(100% - 16px));
   padding: 6px 10px;
   border-radius: 999px;
@@ -305,7 +320,7 @@ html.force-gate #gate { display: grid; }
   }
 }
 @media (max-width: 720px) {
-  .hero { height: 260px; }
+  .hero { height: clamp(180px, 27dvh, 260px); }
   .song-btn { height: 44px; min-height: 44px; }
   .song-btn .name { font-size: 13px; padding: 2px 6px; }
   .song-btn .code { width: 38px; font-size: 13px; }
@@ -332,6 +347,7 @@ html.force-gate #gate { display: grid; }
 </style>
 </head>
 <body>
+<div class="stage-scroll" id="stageScroll">
 <div class="hero" id="hero">
   <div class="plate" id="cabinet">
     <img class="photo" src="cabinet.jpg" alt="CTD jukebox">
@@ -349,6 +365,7 @@ html.force-gate #gate { display: grid; }
     <div class="col" id="bayB"></div>
   </div>
 </section>
+</div>
 <div class="transport" id="transport">
   <div class="t-controls">
     <button type="button" class="play skip" id="prevBtn" aria-label="Previous track">◀</button>
@@ -866,14 +883,22 @@ html.force-gate #gate { display: grid; }
     });
   }
 
+  function songsHeroHeight(phone) {
+    if (!phone) return 368;
+    var h = window.innerHeight * 0.27;
+    if (h < 180) h = 180;
+    if (h > 260) h = 260;
+    return h;
+  }
   function applyPlate(close) {
     var viewW = window.innerWidth;
     var phone = viewW <= 720;
-    var songsH = phone ? 260 : 368;
+    var songsH = songsHeroHeight(phone);
     var bar = $('transport');
-    var cs = getComputedStyle(bar);
-    var barBlock = bar.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
-    var closeH = Math.max(songsH, Math.round(window.innerHeight - barBlock));
+    var barTop = bar.getBoundingClientRect().top;
+    var occupied = Math.max(bar.offsetHeight, Math.round(window.innerHeight - barTop));
+    document.documentElement.style.setProperty('--bar-h', occupied + 'px');
+    var closeH = Math.max(songsH, Math.round(barTop));
     document.documentElement.style.setProperty('--close-h', closeH + 'px');
     var plateH = songsH / 0.345;
     var plateW = plateH * (864 / 1152);
@@ -915,6 +940,7 @@ html.force-gate #gate { display: grid; }
     btn.classList.toggle('is-hot', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? 'Back to songs' : 'Close-up of the changer');
+    if (on && $('stageScroll')) $('stageScroll').scrollTop = 0;
     document.body.classList.toggle('is-closeup', on);
     applyPlate(on);
   }
