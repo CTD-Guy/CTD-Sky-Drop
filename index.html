@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Eight browser games in one arcade. Pick a cabinet and play.">
+<meta name="description" content="Nine browser games in one arcade. Pick a cabinet and play.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CTDArcade">
 <meta property="og:title" content="#CTDArcade">
-<meta property="og:description" content="Eight browser games in one arcade. Pick a cabinet and play.">
+<meta property="og:description" content="Nine browser games in one arcade. Pick a cabinet and play.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ctd-guy.github.io/CTD-Sky-Drop/">
 <meta property="og:image" content="https://ctd-guy.github.io/CTD-Sky-Drop/arcade/og.jpg">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="#CTDArcade">
-<meta name="twitter:description" content="Eight browser games in one arcade. Pick a cabinet and play.">
+<meta name="twitter:description" content="Nine browser games in one arcade. Pick a cabinet and play.">
 <meta name="twitter:image" content="https://ctd-guy.github.io/CTD-Sky-Drop/arcade/og.jpg">
 <title>#CTDArcade</title>
 <link rel="icon" href="icons/icon-192.png">
@@ -210,10 +210,13 @@ footer a:hover { text-decoration: underline; }
 @media (min-width: 980px) {
   .floor { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1100px; }
 }
+@media (min-width: 700px) and (max-width: 979px) {
+  .floor .slot:last-child:nth-child(odd) { grid-column: 1 / -1; width: min(100%, 400px); }
+}
 @media (min-width: 1200px) {
-  .floor { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1280px; gap: 48px 16px; }
-  .slot { width: min(100%, 280px); }
-  .blurb { font-size: 13px; }
+  .floor { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1320px; gap: 32px 22px; }
+  .slot { width: min(100%, 400px); }
+  .blurb { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cab img { transition: none; }
@@ -225,7 +228,7 @@ footer a:hover { text-decoration: underline; }
 <body>
 <header>
   <h1>#CTDArcade</h1>
-  <p class="lede">Eight cabinets. One floor. Tap one to play.</p>
+  <p class="lede">Nine cabinets. One floor. Tap one to play.</p>
   <button type="button" id="randomGame" class="random">
     <span class="cslot" aria-hidden="true"><i></i></span>
     RANDOM GAME
@@ -233,12 +236,12 @@ footer a:hover { text-decoration: underline; }
 </header>
 <main class="floor" id="floor"></main>
 <noscript>
-  <p style="text-align:center"><a href="skydrop.html">SKY DROP</a> · <a href="sniper.html">SNIPER RANGE</a> · <a href="hangman.html">HANGMAN</a> · <a href="bubble.html">BUBBLE BLOW</a> · <a href="dogfight.html">DOGFIGHT 1944</a> · <a href="bowling.html">BOWLING</a> · <a href="sinkhole.html">SINKHOLE</a> · <a href="quickdraw.html">QUICK DRAW</a></p>
+  <p style="text-align:center"><a href="skydrop.html">SKY DROP</a> · <a href="sniper.html">SNIPER RANGE</a> · <a href="hangman.html">HANGMAN</a> · <a href="bubble.html">BUBBLE BLOW</a> · <a href="dogfight.html">DOGFIGHT 1944</a> · <a href="bowling.html">BOWLING</a> · <a href="sinkhole.html">SINKHOLE</a> · <a href="quickdraw.html">QUICK DRAW</a> · <a href="bazooka.html">BAZOOKA</a></p>
 </noscript>
 <footer><a href="https://x.com/TheCriticalDri1">@TheCriticalDri1</a></footer>
 <script>
 "use strict";
-/* Add a 9th cabinet by appending one object to GAMES and dropping its picture in arcade/cabinets/. */
+/* Add another cabinet by appending one object to GAMES and dropping its picture in arcade/cabinets/. */
 const LAST_KEY = "ctdArcadeLast";
 
 function num(key) {
@@ -362,6 +365,14 @@ const GAMES = [
       const fast = jsonField("ctdQuickDraw_v1", "fastest");
       return fast > 0 ? "FAST " + fmt(fast) + "ms" : null;
     }
+  },
+  {
+    id: "bazooka",
+    name: "BAZOOKA",
+    href: "bazooka.html",
+    blurb: "Drag to aim, fire the rocket, and chain-blast the outpost.",
+    glow: "rgba(255, 110, 30, .85)",
+    readScore() { const n = num("ctdBazookaBest"); return n > 0 ? "BEST " + fmt(n) : null; }
   }
 ];
 
