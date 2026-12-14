@@ -18,7 +18,11 @@ a.arcade-back{position:fixed;z-index:40;left:8px;top:calc(env(safe-area-inset-to
 #top h1{margin:0;font:900 clamp(22px,4.4vw,42px)/.9 Impact,"Arial Black",sans-serif;letter-spacing:.16em;color:#ffe7c2;text-shadow:0 2px 0 #3a1408,0 0 16px rgba(80,20,8,.45)}
 #top p{margin:3px 0 0;font:800 11px/1 Impact,"Arial Black",sans-serif;letter-spacing:.24em;color:#e7b48a}
 #badge{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:4;pointer-events:none;font:900 12px/1 Impact,"Arial Black",sans-serif;letter-spacing:.14em;color:rgba(255,236,210,.72);text-shadow:0 1px 2px #000}
-#panel{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);width:min(560px,calc(100% - 16px));padding:10px 12px 8px;border-radius:16px;background:rgba(16,9,7,.84);border:2px solid rgba(232,196,140,.72);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+#panel{position:fixed;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);width:min(560px,calc(100% - 16px));padding:10px 12px 8px;border-radius:16px;background:rgba(16,9,7,.84);border:2px solid rgba(232,196,140,.72);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);transition:padding .25s,background .25s}
+#panel.slim{width:min(280px,calc(100% - 28px));padding:7px 14px 8px;cursor:pointer;background:rgba(8,5,4,.55)}
+#panel.slim .slim-hide{display:none!important}
+#panel.slim #stage{min-height:0}
+#top{transition:opacity .35s}
 #xform{display:block;width:100%;min-height:60px;padding:12px 10px;border-radius:12px;border:3px solid #2a1204;cursor:pointer;touch-action:manipulation;font:900 clamp(22px,5vw,30px)/1 Impact,"Arial Black",sans-serif;letter-spacing:.16em;color:#2a1204;background:linear-gradient(#ffe36a,#e25800);box-shadow:0 5px 0 #6a2808,0 0 18px rgba(255,120,30,.35)}
 #xform:active{transform:translateY(2px);box-shadow:0 3px 0 #6a2808}
 #mode{margin:8px 0 2px;text-align:center;font:800 11px/1 Impact,"Arial Black",sans-serif;letter-spacing:.18em;color:#f0c48a}
@@ -69,12 +73,12 @@ a.arcade-back{position:fixed;z-index:40;left:8px;top:calc(env(safe-area-inset-to
 </div>
 <div id="badge">#CTDArcade</div>
 <div id="panel">
-  <button id="xform" type="button">TRANSFORM</button>
-  <div id="mode">CITY MODE</div>
+  <button id="xform" class="slim-hide" type="button">TRANSFORM</button>
+  <div id="mode" class="slim-hide">CITY MODE</div>
   <div id="stage"><b id="stageCount">1 / 10</b><span id="stageName">CITADEL</span></div>
-  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Transformation timeline">
-  <div id="ticks"></div>
-  <div class="row">
+  <input id="scrub" class="slim-hide" type="range" min="0" max="1000" value="0" aria-label="Transformation timeline">
+  <div id="ticks" class="slim-hide"></div>
+  <div class="row slim-hide">
     <div class="speeds" role="group" aria-label="Play speed">
       <button type="button" data-speed="0.5">0.5×</button>
       <button type="button" data-speed="1" class="on">1×</button>
@@ -82,11 +86,11 @@ a.arcade-back{position:fixed;z-index:40;left:8px;top:calc(env(safe-area-inset-to
     </div>
     <button id="reset" type="button">RESET VIEW</button>
   </div>
-  <div class="row toggles">
+  <div class="row toggles slim-hide">
     <button id="qual" type="button">HIGH</button>
     <button id="cine" type="button" class="on">CINEMA</button>
   </div>
-  <p class="hint">DRAG TO ORBIT · SCROLL OR PINCH TO ZOOM · CINEMA FOLLOWS THE TRANSFORM</p>
+  <p class="hint slim-hide">DRAG TO ORBIT · SCROLL OR PINCH TO ZOOM · CINEMA FOLLOWS THE TRANSFORM</p>
 </div>
 <div id="err"></div>
 <script>
@@ -215,18 +219,18 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.35 : 1.
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xe7a878, 0.0075);
+scene.fog = new THREE.Fog(0x6a3058, 150, 460);
 const camera = new THREE.PerspectiveCamera(36, 1, 0.18, 640);
 
-const hemi = new THREE.HemisphereLight(0xffc8a4, 0x6a4030, 0.78);
+const hemi = new THREE.HemisphereLight(0xffb090, 0x1a1014, 0.42);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffd2a0, 3.15);
-sun.position.set(34, 14, 10);
+const sun = new THREE.DirectionalLight(0xffb060, 5.4);
+sun.position.set(-26, 11, -32);
 sun.castShadow = true;
 sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
 sun.shadow.camera.near = 2;
@@ -239,11 +243,11 @@ sun.shadow.bias = -0.00045;
 sun.shadow.normalBias = 0.045;
 scene.add(sun);
 scene.add(sun.target);
-const rim = new THREE.DirectionalLight(0x8ef0dc, 0.62);
-rim.position.set(-18, 14, -12);
+const rim = new THREE.DirectionalLight(0xffc070, 2.8);
+rim.position.set(-18, 7, -22);
 scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffa060, 0.38);
-fill.position.set(-8, 10, 22);
+const fill = new THREE.DirectionalLight(0xffd0a8, 1.15);
+fill.position.set(14, 9, 20);
 scene.add(fill);
 
 const sky = new THREE.Mesh(
@@ -252,9 +256,9 @@ const sky = new THREE.Mesh(
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      top: { value: new THREE.Color(0x1a1030) },
-      mid: { value: new THREE.Color(0xc24b32) },
-      hor: { value: new THREE.Color(0xf0b78a) }
+      top: { value: new THREE.Color(0x241044) },
+      mid: { value: new THREE.Color(0xd24a22) },
+      hor: { value: new THREE.Color(0xff7a32) }
     },
     vertexShader: `
       varying vec3 vP;
@@ -270,13 +274,13 @@ const sky = new THREE.Mesh(
       void main() {
         vec3 d = normalize(vP);
         float h = d.y;
-        vec3 col = mix(hor, mid, smoothstep(0.0, 0.32, h));
-        col = mix(col, top, smoothstep(0.18, 0.78, h));
-        vec3 sunDir = normalize(vec3(0.86, 0.14, 0.36));
-        float sun = pow(max(dot(d, sunDir), 0.0), 80.0);
-        float halo = pow(max(dot(d, sunDir), 0.0), 8.0);
-        col += vec3(1.0, 0.72, 0.38) * sun * 1.4;
-        col += vec3(1.0, 0.55, 0.28) * halo * 0.35;
+        vec3 col = mix(hor, mid, smoothstep(-0.02, 0.16, h));
+        col = mix(col, top, smoothstep(0.04, 0.42, h));
+        vec3 sunDir = normalize(vec3(-0.55, 0.2, -0.8));
+        float sun = pow(max(dot(d, sunDir), 0.0), 42.0);
+        float halo = pow(max(dot(d, sunDir), 0.0), 6.0);
+        col += vec3(1.0, 0.72, 0.28) * sun * 1.15;
+        col += vec3(1.0, 0.45, 0.18) * halo * 0.28;
         gl_FragColor = vec4(col, 1.0);
       }
     `
@@ -293,31 +297,9 @@ envScene.add(sky.clone());
 scene.environment = pmrem.fromScene(envScene, 0.06).texture;
 pmrem.dispose();
 
-const rayMat = new THREE.MeshBasicMaterial({
-  color: 0xffb060, transparent: true, opacity: 0.035, depthWrite: false,
-  blending: THREE.AdditiveBlending, side: THREE.DoubleSide
-});
-const sunDir = new THREE.Vector3(0.86, 0.16, 0.38).normalize();
-for (let i = 0; i < 6; i++) {
-  const ray = new THREE.Mesh(new THREE.PlaneGeometry(3.2 + i * 0.4, 90), rayMat);
-  const side = (i - 2.5) * 4.5;
-  ray.position.copy(sunDir).multiplyScalar(40).add(new THREE.Vector3(side, 0, -side * 0.3));
-  ray.lookAt(ray.position.clone().add(sunDir));
-  ray.frustumCulled = false;
-  scene.add(ray);
-}
-for (let i = 0; i < 3; i++) {
-  const haze = new THREE.Mesh(
-    new THREE.PlaneGeometry(160, 160),
-    new THREE.MeshBasicMaterial({ color: 0xefb48a, transparent: true, opacity: 0.045 - i * 0.012, depthWrite: false })
-  );
-  haze.rotation.x = -Math.PI / 2;
-  haze.position.y = 0.25 + i * 0.7;
-  scene.add(haze);
-}
-const mesaMat = new THREE.MeshStandardMaterial({ color: 0xb48362, roughness: 1, metalness: 0 });
-[[-95, -70, 28, 7, 18], [110, -55, 22, 9, 16], [-80, 95, 26, 6, 20], [70, 100, 18, 8, 14]].forEach((m) => {
-  const mesh = add(scene, new THREE.BoxGeometry(m[2], m[3], m[4]), mesaMat, m[0], m[3] / 2 - 1, m[1]);
+const mesaMat = new THREE.MeshStandardMaterial({ color: 0x3a2038, roughness: 1, metalness: 0 });
+[[-30, -220, 140, 18, 46], [90, -240, 110, 14, 60], [-170, -180, 80, 11, 40]].forEach((m) => {
+  const mesh = add(scene, new THREE.BoxGeometry(m[2], m[3], m[4]), mesaMat, m[0], m[3] / 2, m[1]);
   mesh.castShadow = false;
 });
 
@@ -1124,17 +1106,18 @@ let flareT = 0;
 let measuredFps = 60;
 const fpsWindow = [];
 const SHOTS = [
-  { theta: 0.42, phi: 1.02, dist: 1.08, lift: 0.02 },
-  { theta: 0.12, phi: 1.16, dist: 0.78, lift: -0.08 },
-  { theta: 0.95, phi: 1.0, dist: 0.92, lift: 0.0 },
-  { theta: 1.35, phi: 1.28, dist: 0.86, lift: -0.12 },
-  { theta: 0.28, phi: 1.22, dist: 1.0, lift: -0.06 },
-  { theta: 0.18, phi: 1.06, dist: 0.8, lift: 0.12 },
-  { theta: -0.65, phi: 1.14, dist: 0.96, lift: 0.02 },
-  { theta: 0.48, phi: 1.18, dist: 0.9, lift: 0.0 },
-  { theta: 0.2, phi: 1.05, dist: 0.72, lift: 0.22 },
-  { theta: 0.5, phi: 1.1, dist: 1.02, lift: 0.04 }
+  { theta: 0.32, phi: 1.58, dist: 1.02 },
+  { theta: 0.12, phi: 1.64, dist: 0.9 },
+  { theta: 0.62, phi: 1.68, dist: 0.96 },
+  { theta: 0.95, phi: 1.76, dist: 0.88 },
+  { theta: 0.4, phi: 1.72, dist: 0.92 },
+  { theta: 0.18, phi: 1.7, dist: 0.86 },
+  { theta: -0.28, phi: 1.74, dist: 0.9 },
+  { theta: 0.48, phi: 1.72, dist: 0.88 },
+  { theta: 0.26, phi: 1.78, dist: 0.8 },
+  { theta: 0.36, phi: 1.76, dist: 0.84 }
 ];
+let panelHold = false;
 function lerpAngle(a, b, t) {
   let d = b - a;
   while (d > Math.PI) d -= Math.PI * 2;
@@ -1149,8 +1132,8 @@ const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     time: { value: 0 },
-    grain: { value: 0.05 },
-    vig: { value: 0.42 }
+    grain: { value: 0.035 },
+    vig: { value: 0.28 }
   },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
   fragmentShader: `
@@ -1161,9 +1144,8 @@ const GradeShader = {
     varying vec2 vUv;
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
-      vec3 col = pow(max(c.rgb, 0.0), vec3(0.96));
-      col = mix(col, col * vec3(1.06, 0.96, 0.86), 0.18);
-      col.b *= 0.96;
+      vec3 col = pow(max(c.rgb, 0.0), vec3(1.04));
+      col = (col - 0.5) * 1.14 + 0.5;
       float n = fract(sin(dot(vUv * vec2(740.0, 320.0) + time, vec2(12.9898, 78.233))) * 43758.5453);
       col += (n - 0.5) * grain;
       float v = smoothstep(0.28, 0.95, length((vUv - 0.5) * vec2(1.15, 1.0)));
@@ -1176,7 +1158,7 @@ const GradeShader = {
 function buildComposer() {
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.32, 0.4, 0.86);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.48, 1.05);
   composer.addPass(bloomPass);
   gradePass = new ShaderPass(GradeShader);
   composer.addPass(gradePass);
@@ -1233,11 +1215,11 @@ function puff(x, y, z, n, color, up, spread) {
     s.userData.dead = false;
     s.position.set(x + (Math.random() - 0.5) * spread, y + Math.random() * 0.3, z + (Math.random() - 0.5) * spread);
     s.userData.v.set((Math.random() - 0.5) * spread, up * (0.4 + Math.random()), (Math.random() - 0.5) * spread);
-    s.userData.life = 0.45 + Math.random() * 0.45;
+    s.userData.life = 1.1 + Math.random() * 0.7;
     s.userData.max = s.userData.life;
     s.material.color.set(color);
     s.material.opacity = 0.85;
-    s.scale.setScalar(0.25 + Math.random() * 0.45);
+    s.scale.setScalar(0.7 + Math.random() * 1.5);
   }
 }
 function stepPuffs(dt) {
@@ -1283,7 +1265,15 @@ const flare = new THREE.Sprite(new THREE.SpriteMaterial({
 flare.scale.set(0.2, 0.2, 1);
 head.add(flare);
 
-function idealPhi() { return 1.0 + progress * 0.08; }
+function idealPhi() { return 1.08 + progress * 0.06; }
+function heroDist() {
+  const vFov = camera.fov * DEG;
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+  const byH = (fitSize.y * 0.5) / Math.tan(vFov / 2) / 0.7;
+  const byW = (fitSize.x * 0.55) / Math.tan(hFov / 2) / 0.8;
+  return Math.max(byH, byW);
+}
 function autoFit() {
   fitBox.setFromObject(hip);
   if (fitBox.isEmpty()) return null;
@@ -1318,10 +1308,9 @@ function updateCamera() {
     const f = smoother(x - i);
     const A = SHOTS[i], B = SHOTS[i + 1];
     cam.theta = lerpAngle(A.theta, B.theta, f);
-    cam.phi = clamp(A.phi + (B.phi - A.phi) * f, 0.45, 1.4);
-    cam.radius = fit * (A.dist + (B.dist - A.dist) * f);
-    cam.target.copy(fitAim);
-    cam.target.y += (A.lift + (B.lift - A.lift) * f) * fitSize.y;
+    cam.phi = clamp(A.phi + (B.phi - A.phi) * f, 1.15, 1.84);
+    cam.radius = heroDist() * (A.dist + (B.dist - A.dist) * f);
+    cam.target.set(fitCenter.x, fitBox.min.y + fitSize.y * 0.52, fitCenter.z);
   } else if (!userMoved && fit) {
     cam.target.copy(fitAim);
     cam.radius = fit;
@@ -1341,7 +1330,7 @@ function updateCamera() {
   }
   const body = 4 + progress * 6;
   sun.target.position.set(0, body, 0);
-  sun.position.set(18, body + 26, 14);
+  sun.position.set(-24, 8, -30);
   blob.scale.setScalar(1.05 + (1 - progress) * 0.4);
 }
 
@@ -1519,11 +1508,11 @@ function clunk(step) {
   const p = new THREE.Vector3();
   hip.getWorldPosition(p);
   if (quality === "high" || step === 4 || step === 9) {
-    puff(p.x, 0.4, p.z, heavy ? 18 : 8, 0xc4a070, 1.2, 2.4);
-    puff(p.x, p.y * 0.45, p.z + 1, heavy ? 14 : 6, 0xffb15a, 2.4, 1.2);
+    puff(p.x, 0.6, p.z, heavy ? 40 : 18, 0xe8c090, 2.2, 4.2);
+    puff(p.x, Math.max(2, p.y * 0.55), p.z, heavy ? 28 : 14, 0xffe08a, 3.6, 2.2);
   }
-  if (step === 5) puff(p.x, p.y, p.z, 10, 0xdde4ea, 2.8, 0.6);
-  if (step === 9) { flareT = 1; roar(); }
+  if (step === 5) puff(p.x, p.y, p.z, 16, 0xf4f7fb, 4.2, 1.1);
+  if (step === 9) { flareT = 1.4; roar(); puff(0, p.y + 8, p.z, 24, 0xb8fff0, 1.4, 1.6); }
   if (!actx || muted) return;
   tone("triangle", heavy ? 78 : 120, 32, heavy ? 0.28 : 0.16, heavy ? 0.11 : 0.06, true);
   tone("square", 220 + step * 30, 70, 0.07, 0.02, true);
@@ -1653,6 +1642,9 @@ $("cine").addEventListener("click", () => {
   $("cine").classList.toggle("on", cineOn);
   if (!cineOn) userMoved = false;
 });
+$("panel").addEventListener("click", () => {
+  if ($("panel").classList.contains("slim")) panelHold = true;
+});
 
 let last = performance.now();
 let motion = 0;
@@ -1704,13 +1696,18 @@ function frame(now) {
     mats.eye.emissiveIntensity = pose.eye * (0.82 + 0.18 * Math.sin(now * 0.004));
   }
   if (flareT > 0) {
-    flareT = Math.max(0, flareT - dt * 0.55);
-    flare.material.opacity = flareT;
-    flare.scale.setScalar(0.4 + (1 - flareT) * 7);
-    flare.position.set(0, 1.15, 1.3);
+    flareT = Math.max(0, flareT - dt * 0.22);
+    flare.material.opacity = Math.min(1, flareT);
+    flare.scale.setScalar(1.2 + (1.4 - Math.min(1.4, flareT)) * 6);
+    flare.position.set(0, 1.2, 1.45);
+    mats.eye.emissiveIntensity = Math.max(mats.eye.emissiveIntensity, 4.5 * Math.min(1, flareT));
   }
   stepPuffs(dt);
   if (quality === "high") driftDust(dt);
+  const slim = playing && cineOn && !panelHold;
+  $("panel").classList.toggle("slim", slim);
+  $("top").style.opacity = slim ? "0" : "1";
+  if (!playing) panelHold = false;
   $("bars").classList.toggle("on", playing && cineOn);
   updateCamera();
   renderView();
@@ -1744,17 +1741,20 @@ window.__CINDER = {
     const n = KEYS.length - 1;
     const next = clamp(u, 0, 1);
     const a = Math.floor(prev * n + 1e-4);
-    const b = Math.floor(Math.min(0.9999, next) * n + 1e-4);
+    const b = next >= 1 ? n : Math.floor(next * n + 1e-4);
     setProgress(next);
     if (next > prev && a !== b) clunk(b);
     applyPose(sample(progress));
     if (flareT > 0) {
-      flareT = Math.max(0, flareT - 0.55 / 24);
-      flare.material.opacity = flareT;
-      flare.scale.setScalar(0.4 + (1 - flareT) * 7);
+      flareT = Math.max(0, flareT - 0.22 / 24);
+      flare.material.opacity = Math.min(1, flareT);
+      flare.scale.setScalar(1.2 + (1.4 - Math.min(1.4, flareT)) * 6);
+      flare.position.set(0, 1.2, 1.45);
     }
     stepPuffs(1 / 24);
     if (quality === "high") driftDust(1 / 24);
+    $("panel").classList.add("slim");
+    $("top").style.opacity = "0";
     $("bars").classList.add("on");
     updateCamera();
     renderView();
