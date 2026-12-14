@@ -36,7 +36,14 @@ body {
   left: 0;
   right: 0;
   top: 0;
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  bottom: calc(118px + env(safe-area-inset-bottom));
+}
+audio {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 .layer {
   position: absolute;
@@ -49,7 +56,7 @@ body {
   background: transparent;
 }
 .layer.on { opacity: 1; z-index: 2; }
-.back, #fs {
+.back, #fs, #mute {
   position: fixed;
   z-index: 6;
   top: calc(env(safe-area-inset-top) + 10px);
@@ -69,7 +76,11 @@ body {
   right: calc(env(safe-area-inset-right) + 10px);
   cursor: pointer;
 }
-.back:focus-visible, #fs:focus-visible, #go:focus-visible {
+#mute {
+  right: calc(env(safe-area-inset-right) + 108px);
+  cursor: pointer;
+}
+.back:focus-visible, #fs:focus-visible, #mute:focus-visible, #go:focus-visible {
   outline: 3px solid #ffe14a;
   outline-offset: 3px;
 }
@@ -78,10 +89,22 @@ body {
   z-index: 5;
   left: 0;
   right: 0;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: calc(26px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   padding: 0 12px;
+}
+.credit {
+  position: fixed;
+  z-index: 5;
+  left: 8px;
+  right: 8px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font: 600 10px/1.2 system-ui, sans-serif;
+  color: rgba(217, 251, 255, .72);
+  pointer-events: none;
 }
 #go {
   width: min(640px, 100%);
@@ -121,7 +144,8 @@ body {
 }
 @media (max-height: 520px) {
   #go { min-height: 52px; font-size: 22px; letter-spacing: .12em; }
-  #stage { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  #stage { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .credit { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #go:active { transform: none; }
@@ -130,7 +154,10 @@ body {
 </head>
 <body>
 <a class="back" href="./">Back to Arcade</a>
+<button type="button" id="mute" aria-pressed="false" aria-label="Mute sound">Mute</button>
 <button type="button" id="fs" aria-label="Enter fullscreen">Fullscreen</button>
+<audio id="forward-audio" src="titan-video/forward_audio.m4a" preload="auto"></audio>
+<audio id="reverse-audio" src="titan-video/reverse_audio.m4a" preload="auto"></audio>
 <div id="stage">
   <img id="city" class="layer on" src="titan-video/poster_city.jpg" width="1920" height="1080" alt="Neon spaceport city" draggable="false">
   <img id="robot" class="layer" src="titan-video/poster_robot.jpg" width="1920" height="1080" alt="Giant robot" draggable="false">
@@ -140,6 +167,7 @@ body {
 <div id="dock">
   <button type="button" id="go" aria-label="Transform the city into the robot">TRANSFORM</button>
 </div>
+<p class="credit">Music and sound effects: original, made for Critically Thinking and Drinking (CTD).</p>
 <p id="err" hidden></p>
 <script>
 "use strict";
@@ -150,12 +178,16 @@ body {
 
   var forward = document.getElementById("forward");
   var reverse = document.getElementById("reverse");
+  var forwardAudio = document.getElementById("forward-audio");
+  var reverseAudio = document.getElementById("reverse-audio");
   var city = document.getElementById("city");
   var robot = document.getElementById("robot");
   var go = document.getElementById("go");
   var fs = document.getElementById("fs");
+  var mute = document.getElementById("mute");
 
   var phase = "city";
+  var soundOn = true;
   var busy = false;
   var epoch = 0;
   var raf = 0;
@@ -171,6 +203,12 @@ body {
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
     video.preload = "auto";
+  });
+  [forwardAudio, reverseAudio].forEach(function (audio) {
+    audio.preload = "auto";
+    audio.muted = false;
+    audio.volume = 1;
+    audio.controls = false;
   });
 
   function label(text) {
@@ -193,11 +231,17 @@ body {
     raf = 0;
   }
 
+  function stopAudio() {
+    forwardAudio.pause();
+    reverseAudio.pause();
+  }
+
   function holdCity() {
     phase = "city";
     stopTick();
     forward.pause();
     reverse.pause();
+    stopAudio();
     show("city");
     label("TRANSFORM");
   }
@@ -207,8 +251,38 @@ body {
     stopTick();
     forward.pause();
     reverse.pause();
+    stopAudio();
     show("robot");
     label("REVERT");
+  }
+
+  function playTrack(audio) {
+    var token = epoch;
+    var kind = audio === forwardAudio ? "forward" : "reverse";
+    audio.muted = !soundOn;
+    var pending = audio.play();
+    function guard() {
+      if (token !== epoch || !soundOn || phase !== kind) audio.pause();
+    }
+    if (pending && pending.then) pending.then(guard, function () {});
+    return pending || Promise.resolve();
+  }
+
+  function align(video, audio) {
+    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+    if (!other.paused) other.pause();
+    forward.muted = true;
+    reverse.muted = true;
+    if (!soundOn) {
+      if (!audio.paused) audio.pause();
+      return;
+    }
+    audio.muted = false;
+    if (audio.seeking) return;
+    if (Math.abs(audio.currentTime - video.currentTime) > 0.1) {
+      try { audio.currentTime = video.currentTime; } catch (err) {}
+    }
+    if (audio.paused) playTrack(audio);
   }
 
   function tick() {
@@ -218,11 +292,13 @@ body {
         holdRobot();
         return;
       }
+      align(forward, forwardAudio);
     } else if (phase === "reverse") {
       if (reverse.currentTime >= REVERSE_STOP) {
         holdCity();
         return;
       }
+      align(reverse, reverseAudio);
     } else {
       return;
     }
@@ -311,10 +387,41 @@ body {
     });
   }
 
+  function primeAudio(audio) {
+    var token = epoch;
+    // Silent play() inside the tap or key unlocks the element for iPhone Safari.
+    // The audible play happens only after the matching video has been seeked.
+    audio.muted = true;
+    if (!audio.paused) {
+      audio.pause();
+      audio.muted = !soundOn;
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        audio.removeEventListener("playing", finish);
+        audio.pause();
+        if (token === epoch) audio.muted = !soundOn;
+        resolve();
+      }
+      audio.addEventListener("playing", finish);
+      var pending = audio.play();
+      if (pending && pending.then) pending.then(function () {}, finish);
+      else finish();
+      setTimeout(finish, 800);
+    });
+  }
+
   function unlockBoth() {
-    var first = prime(forward);
-    var second = prime(reverse);
-    return Promise.all([first, second]);
+    return Promise.all([
+      prime(forward),
+      prime(reverse),
+      primeAudio(forwardAudio),
+      primeAudio(reverseAudio)
+    ]);
   }
 
   function afterPresented(video) {
@@ -337,11 +444,13 @@ body {
     });
   }
 
-  function begin(video, name, text, token) {
+  function begin(video, audio, name, text, token) {
     var pending = video.play();
     if (pending && pending.catch) pending.catch(function () {});
     return afterPresented(video).then(function () {
       if (token !== epoch) return;
+      var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+      other.pause();
       show(name);
       phase = name;
       label(text);
@@ -349,15 +458,30 @@ body {
         var again = video.play();
         if (again && again.catch) again.catch(function () {});
       }
-      startTick();
+      if (!soundOn) {
+        audio.pause();
+        startTick();
+        return;
+      }
+      var drifted = Math.abs(audio.currentTime - video.currentTime) > 0.08;
+      var ready = drifted ? seekTo(audio, video.currentTime) : Promise.resolve();
+      return ready.then(function () {
+        if (token !== epoch || phase !== name) return;
+        playTrack(audio);
+        startTick();
+      });
     });
   }
 
   function runForward(time, token) {
     reverse.pause();
-    return seekTo(forward, time).then(function () {
+    reverseAudio.pause();
+    return Promise.all([
+      seekTo(forward, time),
+      seekTo(forwardAudio, time)
+    ]).then(function () {
       if (token !== epoch) return;
-      return begin(forward, "forward", "REVERT", token);
+      return begin(forward, forwardAudio, "forward", "REVERT", token);
     });
   }
 
@@ -366,10 +490,15 @@ body {
       holdCity();
       return Promise.resolve();
     }
+    var at = Math.max(0, time);
     forward.pause();
-    return seekTo(reverse, Math.max(0, time)).then(function () {
+    forwardAudio.pause();
+    return Promise.all([
+      seekTo(reverse, at),
+      seekTo(reverseAudio, at)
+    ]).then(function () {
       if (token !== epoch) return;
-      return begin(reverse, "reverse", "TRANSFORM", token);
+      return begin(reverse, reverseAudio, "reverse", "TRANSFORM", token);
     });
   }
 
@@ -409,13 +538,47 @@ body {
 
   go.addEventListener("click", toggle);
 
+  function setSound(on) {
+    soundOn = on;
+    mute.textContent = soundOn ? "Mute" : "Unmute";
+    mute.setAttribute("aria-label", soundOn ? "Mute sound" : "Unmute sound");
+    mute.setAttribute("aria-pressed", soundOn ? "false" : "true");
+    if (!soundOn) {
+      forwardAudio.muted = true;
+      reverseAudio.muted = true;
+      stopAudio();
+      return;
+    }
+    var video = phase === "reverse" ? reverse : phase === "forward" ? forward : null;
+    var audio = phase === "reverse" ? reverseAudio : forwardAudio;
+    forwardAudio.muted = phase !== "forward";
+    reverseAudio.muted = phase !== "reverse";
+    if (!video) return;
+    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+    other.pause();
+    if (Math.abs(audio.currentTime - video.currentTime) > 0.08) {
+      try { audio.currentTime = video.currentTime; } catch (err) {}
+    }
+    playTrack(audio);
+  }
+
+  mute.addEventListener("click", function () {
+    setSound(!soundOn);
+  });
+
   document.addEventListener("keydown", function (e) {
     if (e.repeat) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    var em = e.key === "m" || e.key === "M" || e.code === "KeyM";
+    if (em) {
+      e.preventDefault();
+      setSound(!soundOn);
+      return;
+    }
     var space = e.code === "Space" || e.key === " ";
     var tee = e.key === "t" || e.key === "T" || e.code === "KeyT";
     if (!space && !tee) return;
-    var tag = e.target && e.target.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
     // Space on a focused button is that button's click. Don't toggle twice.
     if (space && tag === "BUTTON") return;
     e.preventDefault();
