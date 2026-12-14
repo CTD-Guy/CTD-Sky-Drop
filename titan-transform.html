@@ -173,8 +173,6 @@ audio {
 "use strict";
 (function () {
   var DURATION = 55;
-  var FORWARD_START = 3.6;
-  var REVERSE_STOP = 54;
 
   var forward = document.getElementById("forward");
   var reverse = document.getElementById("reverse");
@@ -294,7 +292,8 @@ audio {
       }
       align(forward, forwardAudio);
     } else if (phase === "reverse") {
-      if (reverse.currentTime >= REVERSE_STOP) {
+      var endR = reverse.duration;
+      if (reverse.ended || (isFinite(endR) && endR > 0 && reverse.currentTime >= endR - 0.04)) {
         holdCity();
         return;
       }
@@ -486,7 +485,8 @@ audio {
   }
 
   function runReverse(time, token) {
-    if (time >= REVERSE_STOP - 0.001) {
+    var endR = reverse.duration;
+    if (isFinite(endR) && endR > 0 && time >= endR - 0.05) {
       holdCity();
       return Promise.resolve();
     }
@@ -515,7 +515,7 @@ audio {
     var unlocked = unlockBoth();
     var job = unlocked.then(function () {
       if (token !== epoch) return;
-      if (from === "city") return runForward(FORWARD_START, token);
+      if (from === "city") return runForward(0, token);
       if (from === "robot") return runReverse(0, token);
       if (from === "forward") return runReverse(DURATION - at, token);
       if (from === "reverse") {
@@ -587,6 +587,9 @@ audio {
 
   forward.addEventListener("ended", function () {
     if (phase === "forward") holdRobot();
+  });
+  reverse.addEventListener("ended", function () {
+    if (phase === "reverse") holdCity();
   });
 
   function fullscreenElement() {
