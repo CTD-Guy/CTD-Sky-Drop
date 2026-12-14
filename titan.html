@@ -229,7 +229,7 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.18, 640);
 
 const hemi = new THREE.HemisphereLight(0xffb090, 0x1a1014, 0.42);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffb060, 5.4);
+const sun = new THREE.DirectionalLight(0xffb060, 3.6);
 sun.position.set(-26, 11, -32);
 sun.castShadow = true;
 sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
@@ -243,10 +243,10 @@ sun.shadow.bias = -0.00045;
 sun.shadow.normalBias = 0.045;
 scene.add(sun);
 scene.add(sun.target);
-const rim = new THREE.DirectionalLight(0xffc070, 2.8);
+const rim = new THREE.DirectionalLight(0xffc070, 1.8);
 rim.position.set(-18, 7, -22);
 scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffd0a8, 1.15);
+const fill = new THREE.DirectionalLight(0xffd0a8, 0.55);
 fill.position.set(14, 9, 20);
 scene.add(fill);
 
@@ -274,13 +274,21 @@ const sky = new THREE.Mesh(
       void main() {
         vec3 d = normalize(vP);
         float h = d.y;
-        vec3 col = mix(hor, mid, smoothstep(-0.02, 0.16, h));
-        col = mix(col, top, smoothstep(0.04, 0.42, h));
-        vec3 sunDir = normalize(vec3(-0.55, 0.2, -0.8));
-        float sun = pow(max(dot(d, sunDir), 0.0), 42.0);
-        float halo = pow(max(dot(d, sunDir), 0.0), 6.0);
-        col += vec3(1.0, 0.72, 0.28) * sun * 1.15;
-        col += vec3(1.0, 0.45, 0.18) * halo * 0.28;
+        vec3 horC = vec3(1.0, 0.30, 0.05);
+        vec3 magC = vec3(0.62, 0.07, 0.28);
+        vec3 indC = vec3(0.06, 0.025, 0.16);
+        vec3 col = mix(horC, magC, smoothstep(-0.02, 0.22, h));
+        col = mix(col, indC, smoothstep(0.12, 0.55, h));
+        vec3 sunDir = normalize(vec3(-0.55, 0.18, -0.82));
+        float sun = pow(max(dot(d, sunDir), 0.0), 64.0);
+        float halo = pow(max(dot(d, sunDir), 0.0), 10.0);
+        col += vec3(1.0, 0.62, 0.22) * sun * 0.85;
+        col += vec3(1.0, 0.32, 0.1) * halo * 0.22;
+        vec2 cuv = d.xz / max(d.y + 0.25, 0.2);
+        float wisps = sin(cuv.x * 2.4 + cuv.y * 1.3);
+        wisps += sin(cuv.x * 5.5 - cuv.y * 2.1) * 0.55;
+        float cloud = smoothstep(0.55, 1.15, wisps) * smoothstep(0.02, 0.2, d.y) * smoothstep(0.72, 0.28, d.y);
+        col = mix(col, vec3(1.0, 0.46, 0.28), cloud * 0.55);
         gl_FragColor = vec4(col, 1.0);
       }
     `
@@ -297,11 +305,36 @@ envScene.add(sky.clone());
 scene.environment = pmrem.fromScene(envScene, 0.06).texture;
 pmrem.dispose();
 
-const mesaMat = new THREE.MeshStandardMaterial({ color: 0x3a2038, roughness: 1, metalness: 0 });
-[[-30, -220, 140, 18, 46], [90, -240, 110, 14, 60], [-170, -180, 80, 11, 40]].forEach((m) => {
-  const mesh = add(scene, new THREE.BoxGeometry(m[2], m[3], m[4]), mesaMat, m[0], m[3] / 2, m[1]);
-  mesh.castShadow = false;
-});
+function mesaRock(color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.97, metalness: 0, envMapIntensity: 0.08 });
+}
+const mesaCols = [0x8d4e3a, 0x6e3a42, 0xa06748, 0xc48a62].map(mesaRock);
+function addMesa(x, z, scale, yaw) {
+  const g = new THREE.Group();
+  const talus = new THREE.Mesh(new THREE.CylinderGeometry(16 * scale, 26 * scale, 5 * scale, 9), mesaCols[3]);
+  talus.position.y = 2.2 * scale;
+  talus.castShadow = false;
+  g.add(talus);
+  const steps = [[15, 5.2], [12.4, 4.4], [10.6, 3.6], [9.4, 2.4]];
+  let y = 4.2 * scale;
+  steps.forEach((step, i) => {
+    const h = step[1] * scale;
+    const rock = new THREE.Mesh(new THREE.CylinderGeometry(step[0] * scale * 0.9, step[0] * scale, h, 8), mesaCols[i % 3]);
+    rock.position.set((i - 1.2) * 1.1 * scale, y + h * 0.5, ((i % 2) - 0.5) * 1.4 * scale);
+    rock.rotation.y = yaw * 0.25 + i * 0.4;
+    rock.castShadow = false;
+    g.add(rock);
+    y += h * 0.86;
+  });
+  g.position.set(x, 0, z);
+  g.rotation.y = yaw;
+  scene.add(g);
+}
+addMesa(-70, -210, 1.35, 0.4);
+addMesa(120, -250, 1.05, 1.1);
+addMesa(-190, -150, 0.85, 2.2);
+addMesa(40, -300, 1.7, 0.8);
+addMesa(210, -120, 0.7, 1.7);
 
 function makeTex(w, h, draw) {
   const c = document.createElement("canvas");
@@ -486,7 +519,7 @@ adobeN.repeat.set(2, 2);
 function std(color, rough, metal, extra) {
   const base = {
     color, roughness: rough, metalness: metal,
-    envMapIntensity: metal > 0.45 ? 1.05 : 0.42
+    envMapIntensity: metal > 0.45 ? 0.85 : 0.16
   };
   if (!extra || !extra.normalMap) {
     base.normalMap = rough > 0.72 ? adobeN : metalN;
@@ -580,7 +613,41 @@ function archPanel(w, h, d, r) {
   return g;
 }
 
-const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), mats.ground);
+const duneN = makeNormal(128, 0.22);
+{
+  const size = 128;
+  const src = duneN.image;
+  const g = src.getContext("2d");
+  const hgt = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      hgt[y * size + x] = Math.sin(u * Math.PI * 6) * 0.55 + Math.sin(u * Math.PI * 28 + v * 1.4) * 0.12 + Math.sin(v * Math.PI * 2.5) * 0.2;
+    }
+  }
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xm = (x + size - 1) % size, xp = (x + 1) % size;
+      const ym = (y + size - 1) % size, yp = (y + 1) % size;
+      const dx = (hgt[y * size + xp] - hgt[y * size + xm]) * 0.35;
+      const dy = (hgt[yp * size + x] - hgt[ym * size + x]) * 0.35;
+      const i = (y * size + x) * 4;
+      img.data[i] = (dx * 0.5 + 0.5) * 255;
+      img.data[i + 1] = (dy * 0.5 + 0.5) * 255;
+      img.data[i + 2] = 255;
+      img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  duneN.needsUpdate = true;
+  duneN.wrapS = duneN.wrapT = THREE.RepeatWrapping;
+  duneN.repeat.set(22, 22);
+}
+const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 80), new THREE.MeshStandardMaterial({
+  color: 0xc9956c, map: sandMap, normalMap: duneN, normalScale: new THREE.Vector2(0.42, 0.22),
+  roughness: 0.96, metalness: 0.02, envMapIntensity: 0.04
+}));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 ground.position.y = 0;
@@ -1158,7 +1225,7 @@ const GradeShader = {
 function buildComposer() {
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.48, 1.05);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.48, 0.42, 1.25);
   composer.addPass(bloomPass);
   gradePass = new ShaderPass(GradeShader);
   composer.addPass(gradePass);
@@ -1196,9 +1263,26 @@ function renderView() {
 }
 
 const puffPool = [];
-const puffGeom = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, transparent: true, depthWrite: false }));
+const sparkMap = makeTex(128, 128, (g) => {
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, "rgba(255,250,230,1)");
+  grd.addColorStop(0.35, "rgba(255,170,40,0.85)");
+  grd.addColorStop(0.7, "rgba(200,60,10,0.25)");
+  grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+});
+const dustMap = makeTex(128, 128, (g) => {
+  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grd.addColorStop(0, "rgba(214,176,120,0.7)");
+  grd.addColorStop(0.55, "rgba(160,110,70,0.28)");
+  grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+});
+const puffGeom = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkMap, transparent: true, depthWrite: false }));
 puffGeom.visible = false;
-function puff(x, y, z, n, color, up, spread) {
+function puff(x, y, z, n, color, up, spread, dust) {
   const count = quality === "high" ? n : Math.min(6, n);
   for (let i = 0; i < count; i++) {
     let s = null;
@@ -1206,7 +1290,6 @@ function puff(x, y, z, n, color, up, spread) {
     if (!s) {
       s = puffGeom.clone();
       s.material = puffGeom.material.clone();
-      s.material.blending = THREE.AdditiveBlending;
       s.userData.v = new THREE.Vector3();
       scene.add(s);
       puffPool.push(s);
@@ -1217,8 +1300,10 @@ function puff(x, y, z, n, color, up, spread) {
     s.userData.v.set((Math.random() - 0.5) * spread, up * (0.4 + Math.random()), (Math.random() - 0.5) * spread);
     s.userData.life = 1.1 + Math.random() * 0.7;
     s.userData.max = s.userData.life;
+    s.material.map = dust ? dustMap : sparkMap;
+    s.material.blending = dust ? THREE.NormalBlending : THREE.AdditiveBlending;
     s.material.color.set(color);
-    s.material.opacity = 0.85;
+    s.material.opacity = dust ? 0.55 : 0.9;
     s.scale.setScalar(0.7 + Math.random() * 1.5);
   }
 }
@@ -1508,11 +1593,11 @@ function clunk(step) {
   const p = new THREE.Vector3();
   hip.getWorldPosition(p);
   if (quality === "high" || step === 4 || step === 9) {
-    puff(p.x, 0.6, p.z, heavy ? 40 : 18, 0xe8c090, 2.2, 4.2);
-    puff(p.x, Math.max(2, p.y * 0.55), p.z, heavy ? 28 : 14, 0xffe08a, 3.6, 2.2);
+    puff(p.x, 0.5, p.z, heavy ? 28 : 14, 0xd2b48c, 1.4, 4.5, true);
+    puff(p.x, Math.max(1.5, p.y * 0.4), p.z, heavy ? 22 : 12, 0xffe08a, 3.2, 2.4, false);
   }
-  if (step === 5) puff(p.x, p.y, p.z, 16, 0xf4f7fb, 4.2, 1.1);
-  if (step === 9) { flareT = 1.4; roar(); puff(0, p.y + 8, p.z, 24, 0xb8fff0, 1.4, 1.6); }
+  if (step === 5) puff(p.x, p.y, p.z, 12, 0xe7d3b0, 3.2, 1.2, true);
+  if (step === 9) { flareT = 1.4; roar(); puff(p.x, p.y + 6, p.z, 20, 0xffc14a, 2.2, 1.8, false); }
   if (!actx || muted) return;
   tone("triangle", heavy ? 78 : 120, 32, heavy ? 0.28 : 0.16, heavy ? 0.11 : 0.06, true);
   tone("square", 220 + step * 30, 70, 0.07, 0.02, true);
