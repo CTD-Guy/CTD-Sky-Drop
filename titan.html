@@ -234,6 +234,12 @@ scene.add(moon);
 const fill = new THREE.DirectionalLight(0x6ecbff, 0.28);
 fill.position.set(80, 40, 140);
 scene.add(fill);
+const rimMag = new THREE.DirectionalLight(0xff4fa8, 1.15);
+rimMag.position.set(-90, 50, -30);
+scene.add(rimMag);
+const rimCyan = new THREE.DirectionalLight(0x3defff, 1.05);
+rimCyan.position.set(100, 36, -24);
+scene.add(rimCyan);
 const neonFill = new THREE.PointLight(0xff4fa8, 18, 70, 2);
 neonFill.position.set(-26, 6, 16);
 scene.add(neonFill);
@@ -301,6 +307,50 @@ const ships = [
   distantShip(220, 30, -180, 1.4),
   distantShip(40, 70, -420, 3.4)
 ];
+const hullDark = new THREE.MeshStandardMaterial({ color: 0x12161c, metalness: 0.35, roughness: 0.72 });
+function capitalShip(x, y, z, s, yaw) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(46 * s, 7 * s, 10 * s), hullDark);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(12 * s, 5 * s, 7 * s), hullDark);
+  nose.position.x = 26 * s;
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(8 * s, 6 * s, 6 * s), hullDark);
+  tower.position.set(-6 * s, 5.5 * s, 0);
+  const windows = new THREE.Mesh(new THREE.BoxGeometry(28 * s, 0.35 * s, 0.3 * s), mat.cyan);
+  windows.position.set(-2 * s, 1.2 * s, 5.1 * s);
+  const windows2 = windows.clone();
+  windows2.material = mat.mag;
+  windows2.position.z = -5.1 * s;
+  g.add(body, nose, tower, windows, windows2);
+  g.position.set(x, y, z);
+  g.rotation.y = yaw;
+  scene.add(g);
+  return g;
+}
+ships.push(
+  capitalShip(240, 110, -520, 1.7, -0.4),
+  capitalShip(-30, 170, -610, 2.4, 0.5),
+  capitalShip(360, 70, -380, 1.3, -0.8)
+);
+const nebulaTex = makeTex(256, 256, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  const a = g.createRadialGradient(w * 0.45, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.48);
+  a.addColorStop(0, "rgba(180,70,140,0.55)");
+  a.addColorStop(0.45, "rgba(40,80,140,0.22)");
+  a.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = a; g.fillRect(0, 0, w, h);
+});
+function nebula(x, y, z, sx, sy, tint) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: nebulaTex, color: tint, transparent: true, opacity: 0.55,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  s.position.set(x, y, z);
+  s.scale.set(sx, sy, 1);
+  scene.add(s);
+}
+nebula(180, 220, -560, 980, 520, 0xff88cc);
+nebula(-120, 280, -640, 860, 460, 0x66ddff);
+nebula(40, 160, -480, 700, 280, 0x8866aa);
 
 const deck = new THREE.Mesh(
   new THREE.CircleGeometry(210, 72),
@@ -466,32 +516,32 @@ for (const side of [-1, 1]) {
   addPart(piston(), poseOf(S * 12, 1.6, 8), poseOf(S * (LX - 2.4), 36.2, 6.6), 0.44, 0.70);
 
   const ua = new THREE.Group();
-  block(ua, 7.2, 15.2, 7.2, mat.hull, mat.cyan);
-  addPart(ua, poseOf(S * 50, 7.6, -4), poseOf(S * 16.2, 55.0, 1.0), 0.56, 0.80);
-  addPart(gear(4.8), poseOf(S * 54, 3.4, 22), poseOf(S * 13.2, 62.4, 1.6), 0.54, 0.78);
+  block(ua, 7.4, 22, 7.4, mat.hull, mat.cyan);
+  addPart(ua, poseOf(S * 50, 11, -4), poseOf(S * 21, 56.2, 1.2), 0.56, 0.80);
+  addPart(gear(5.2), poseOf(S * 54, 3.4, 22), poseOf(S * 18.6, 66.2, 2.2), 0.54, 0.78);
 
   const fa = new THREE.Group();
-  block(fa, 6.6, 13.2, 6.6, mat.win, mat.mag);
-  addPart(fa, poseOf(S * 40, 6.6, 16), poseOf(S * 16.2, 42.2, 1.6), 0.62, 0.84);
-  addPart(gear(3.4), poseOf(S * 46, 1.8, 26), poseOf(S * 19.6, 48.4, 2.2), 0.64, 0.84);
-  addPart(piston(), poseOf(S * 34, 1.3, 24), poseOf(S * 16.2, 48.2, 5.8), 0.64, 0.86);
+  block(fa, 7, 18, 7, mat.win, mat.mag);
+  addPart(fa, poseOf(S * 40, 9, 16), poseOf(S * 21, 38.2, 1.8), 0.62, 0.84);
+  addPart(gear(3.8), poseOf(S * 46, 1.8, 26), poseOf(S * 24.4, 45.6, 2.4), 0.64, 0.84);
+  addPart(piston(), poseOf(S * 34, 1.3, 24), poseOf(S * 21, 45.4, 6.2), 0.64, 0.86);
 
   const fist = new THREE.Group();
-  block(fist, 8.8, 8.8, 8.8, mat.dark, mat.amber);
-  const knuckle = box(8.2, 1.1, 1.2, mat.stripe);
-  knuckle.position.set(0, 1.4, 4.5); fist.add(knuckle);
-  addPart(fist, poseOf(S * 24, 4.4, 28), poseOf(S * 16.2, 32.4, 2.4), 0.70, 0.90);
+  block(fist, 12, 12, 12, mat.dark, mat.amber);
+  const knuckle = box(11, 1.4, 1.5, mat.stripe);
+  knuckle.position.set(0, 2.2, 6.2); fist.add(knuckle);
+  addPart(fist, poseOf(S * 24, 6, 28), poseOf(S * 21, 26, 3.2), 0.70, 0.90);
 
-  [[-2.6, 0.8, 0], [0, 1.3, 0.04], [2.6, 0.8, -0.04], [4.6, 2.4, -0.65]].forEach((f, i) => {
+  [[-4.2, 1.4, 0], [-1.4, 1.8, 0.05], [1.4, 1.4, -0.05], [5.4, 2.8, -0.55]].forEach((f, i) => {
     const fg = new THREE.Group();
-    const fh = i === 3 ? 5.8 : 7.8;
-    block(fg, i === 3 ? 2.3 : 2.05, fh, 2.05, mat.win, i === 3 ? mat.amber : mat.cyan);
-    const top = 32.4 - 4.4 + 1.3;
+    const fh = i === 3 ? 6.4 : 8.4;
+    block(fg, i === 3 ? 2.6 : 2.3, fh, 2.3, mat.win, i === 3 ? mat.amber : mat.cyan);
+    const top = 26 - 6 + 1.6;
     const cy = top - fh / 2;
     addPart(
       fg,
       poseOf(S * (32 + i * 5), 2.4, 6 + i * 7, 0, S * 0.5),
-      poseOf(S * 16.2 + S * f[0], i === 3 ? cy + 1.4 : cy, 2.4 + f[1], i === 3 ? 0.35 : 0, 0, S * f[2]),
+      poseOf(S * 21 + S * f[0], i === 3 ? cy + 1.6 : cy, 3.2 + f[1], i === 3 ? 0.35 : 0, 0, S * f[2]),
       0.74 + i * 0.012,
       0.94
     );
@@ -507,10 +557,10 @@ for (const side of [-1, 1]) {
 }
 {
   const torso = new THREE.Group();
-  block(torso, 22, 22, 14, mat.hull, mat.cyan);
-  const rib = box(20, 1.2, 13, mat.stripe);
-  rib.position.y = -4; torso.add(rib);
-  addPart(torso, poseOf(0, 11, -8), poseOf(0, 54.2, 0.4), 0.32, 0.58);
+  block(torso, 24, 30, 15, mat.hull, mat.cyan);
+  const rib = box(22, 1.3, 14, mat.stripe);
+  rib.position.y = -6; torso.add(rib);
+  addPart(torso, poseOf(0, 15, -8), poseOf(0, 58.1, 0.4), 0.32, 0.58);
 }
 {
   const diner = new THREE.Group();
@@ -522,24 +572,24 @@ for (const side of [-1, 1]) {
   const awning = box(15, 0.28, 2.2, mat.cyan);
   awning.position.set(0, 2.6, 4.2); diner.add(awning);
   beacon(diner, 7, 4, 2);
-  addPart(diner, poseOf(-24, 4, 24), poseOf(0, 56.5, 9.2), 0.58, 0.82);
+  addPart(diner, poseOf(-24, 4, 24), poseOf(0, 62, 10), 0.58, 0.82);
 }
 [[-1, -12], [1, 8]].forEach(([S, z]) => {
   const g = new THREE.Group();
-  const tank = new THREE.Mesh(new THREE.SphereGeometry(5.4, 22, 16), mat.dark);
+  const tank = new THREE.Mesh(new THREE.SphereGeometry(6.6, 22, 16), mat.dark);
   tank.castShadow = true; g.add(tank);
   const band = new THREE.Mesh(new THREE.TorusGeometry(5, 0.32, 8, 20), mat.stripe);
   band.rotation.y = Math.PI / 2; g.add(band);
   const pipe = box(0.45, 8, 0.45, mat.hull);
   pipe.position.set(S * 3.2, 1, 2); g.add(pipe);
-  addPart(g, poseOf(34 + (S > 0 ? 6 : 0), 5.4, z), poseOf(S * 6.4, 58, -7.2), 0.52, 0.78);
+  addPart(g, poseOf(34 + (S > 0 ? 6 : 0), 5.4, z), poseOf(S * 16, 68, 0.8), 0.52, 0.78);
 });
 {
   const back = new THREE.Group();
   back.add(box(16, 12, 3.2, mat.dark));
   const stripe = box(16, 1.4, 0.2, mat.stripe);
   stripe.position.z = 1.7; back.add(stripe);
-  addPart(back, poseOf(18, 6, -20), poseOf(0, 55, -8.2), 0.48, 0.74);
+  addPart(back, poseOf(18, 6, -20), poseOf(0, 60, -8.6), 0.48, 0.74);
 }
 for (let i = 0; i < 6; i++) {
   const g = new THREE.Group();
@@ -548,14 +598,16 @@ for (let i = 0; i < 6; i++) {
   neon.position.z = 0.36; g.add(neon);
   g.userData.wave = i + 1;
   const col = i % 3, row = Math.floor(i / 3);
-  addPart(g, poseOf(-16 + i * 6.5, 0.5, 36, Math.PI / 2), poseOf(-6.6 + col * 6.6, 50 + row * 6.2, 12.5), 0.26 + i * 0.035, 0.58 + i * 0.02);
+  addPart(g, poseOf(-16 + i * 6.5, 0.5, 36, Math.PI / 2), poseOf(-6.6 + col * 6.6, 56 + row * 7.2, 13.4), 0.26 + i * 0.035, 0.58 + i * 0.02);
 }
 {
   const neck = new THREE.Group();
-  neck.add(box(4.2, 6.2, 4.2, mat.dark));
-  const collar = box(7, 1.1, 7, mat.stripe);
-  collar.position.y = -2.4; neck.add(collar);
-  addPart(neck, poseOf(8, 3, -28), poseOf(0, 67.4, 1.6), 0.78, 0.94);
+  neck.add(box(5.4, 9.2, 5.4, mat.dark));
+  const collar = box(8.4, 1.3, 8.4, mat.stripe);
+  collar.position.y = -3.6; neck.add(collar);
+  const pipe = box(0.7, 8, 0.7, mat.hull);
+  pipe.position.x = 2.2; neck.add(pipe);
+  addPart(neck, poseOf(8, 4.6, -28), poseOf(0, 76.2, 1.8), 0.74, 0.88);
 }
 {
   const head = new THREE.Group();
@@ -571,7 +623,7 @@ for (let i = 0; i < 6; i++) {
   const cheekR = box(0.28, 3.4, 0.28, mat.mag);
   cheekR.position.set(4.8, 1.2, 4.55); head.add(cheekR);
   beacon(head, 0, 12, 0);
-  addPart(head, poseOf(0, 18, -6), poseOf(0, 76.8, 2.2), 0.78, 0.90);
+  addPart(head, poseOf(0, 18, -6), poseOf(0, 86.4, 2.6), 0.78, 0.90);
 }
 
 const mastLights = [];
@@ -612,17 +664,42 @@ for (let i = 0; i < 14; i++) {
   scene.add(shuttle);
 });
 
-const beamMat = new THREE.MeshBasicMaterial({ color: 0xd5e8ff, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide });
-[[-36, -18], [40, 22], [-18, 34], [24, -28]].forEach(([x, z], i) => {
-  const spot = new THREE.SpotLight(0xe9f4ff, 55, 100, 0.42, 0.4, 1.1);
-  spot.position.set(x, 26, z);
+const beamTex = makeTex(128, 128, (g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  const rad = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  rad.addColorStop(0, "rgba(255,255,255,0.85)");
+  rad.addColorStop(0.28, "rgba(230,245,255,0.28)");
+  rad.addColorStop(0.62, "rgba(200,230,255,0.08)");
+  rad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = rad;
+  g.fillRect(0, 0, w, h);
+});
+[[-36, -18], [40, 22], [-18, 34], [24, -28]].forEach(([x, z]) => {
+  const spot = new THREE.SpotLight(0xd7ecff, 5, 70, 0.75, 1, 2);
+  spot.position.set(x, 24, z);
   const tgt = new THREE.Object3D();
-  tgt.position.set(x, 0, z + 6);
+  tgt.position.set(x, 0, z);
   scene.add(spot, tgt);
   spot.target = tgt;
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 8, 24, 14, 1, true), beamMat);
-  cone.position.set(x, 13, z);
-  scene.add(cone);
+  const slices = 12;
+  for (let i = 0; i < slices; i++) {
+    const t = i / (slices - 1);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.45 + t * 8.2, 28),
+      new THREE.MeshBasicMaterial({
+        map: beamTex,
+        color: 0xd5eaff,
+        transparent: true,
+        opacity: 0.16 * Math.pow(1 - t, 1.35) + 0.012,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide
+      })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(x, 23.5 * (1 - t) + 0.4, z);
+    scene.add(disc);
+  }
   const pole = box(0.45, 18, 0.45, mat.dark);
   pole.position.set(x, 9, z);
   scene.add(pole);
@@ -758,18 +835,18 @@ function cinemaCam(x, dt) {
     { t: 0.38, p: [-24, 14, 32], a: [2, 16, 2] },
     { t: 0.55, p: [22, 20, 24], a: [4, 28, 2] },
     { t: 0.74, p: [26, 34, 22], a: [6, 44, 2] },
-    { t: 0.82, p: [8, 76, 28], a: [0, 78, 2.4] },
-    { t: 0.88, p: [8, 76, 28], a: [0, 78, 2.4] },
-    { t: 0.94, p: [84, 18, 122], a: [2, 40, 2] },
-    { t: 1.00, p: [84, 18, 122], a: [2, 40, 2] }
+    { t: 0.86, p: [28, 34, 30], a: [4, 50, 2] },
+    { t: 0.91, p: [18, 74, 48], a: [0, 82, 2] },
+    { t: 0.95, p: [18, 74, 48], a: [0, 82, 2] },
+    { t: 1.00, p: [96, 20, 150], a: [2, 48, 2] }
   ];
   let i = 0;
   while (i < targets.length - 2 && x > targets[i + 1].t) i++;
   const A = targets[i], B = targets[i + 1];
   const e = smooth((x - A.t) / (B.t - A.t));
   let px = lerp(A.p[0], B.p[0], e), py = lerp(A.p[1], B.p[1], e), pz = lerp(A.p[2], B.p[2], e);
-  if (x > 0.94) {
-    const a = smooth((x - 0.94) / 0.06) * 0.22;
+  if (x > 0.97) {
+    const a = smooth((x - 0.97) / 0.03) * 0.2;
     const c = Math.cos(a), s = Math.sin(a);
     const ox = px, oz = pz;
     px = ox * c - oz * s;
