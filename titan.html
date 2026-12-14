@@ -139,7 +139,7 @@ const KEYS = chain([
     eye: 0.05, lantern: 1.2, chest: 0.22
   },
   { flap: 34, door: 118, bar: 100, claw: 14, stake: 18, jaw: 6 },
-  { rampRot: 108, rampSlide: 0, turret: 24, stake: 4, flap: 34, door: 168 },
+  { rampRot: 82, rampSlide: 0, turret: 22, stake: 4, flap: 34, door: 150 },
   {
     hipY: 7.15,
     thighYaw: 50, thighSwing: 56, thighTwist: 50, thighPitch: 8,
@@ -147,24 +147,24 @@ const KEYS = chain([
     turret: 58
   },
   {
-    hipY: 9.72, hipPitch: -2,
-    thighYaw: 0, thighSwing: 5, thighTwist: 0, thighPitch: 6,
-    knee: -12, anklePitch: 11, ankleYaw: 0,
-    turret: 36
+    hipY: 9.72, hipPitch: 0,
+    thighYaw: 0, thighSwing: 0, thighTwist: 0, thighPitch: 0,
+    knee: -8, anklePitch: 8, ankleYaw: 0,
+    turret: 28
   },
   { torsoY: 1.7, torsoPitch: -6, headY: -0.28, headPitch: 4, shSlide: 1.25, pad: 12 },
   {
-    shSlide: 2.38, shSpread: 2.15, shZ: 0.22,
-    shSwing: 10, shPitch: -16, shTwist: -36,
-    elbow: -68, flap: 60, wrist: -6
+    shSlide: 2.42, shSpread: 2.35, shZ: 0.12,
+    shSwing: 18, shPitch: -10, shTwist: -28,
+    elbow: -55, flap: 70, wrist: -4
   },
-  { elbow: -16, shTwist: 0, shSwing: 16, shPitch: -8, flap: 94, wrist: -6, wristY: 8, claw: 34 },
+  { elbow: -12, shTwist: 0, shSwing: 26, shPitch: -4, flap: 92, wrist: -4, wristY: 6, claw: 32 },
   { headY: 0.78, headPitch: 2, jaw: 20, pad: 66, torsoPitch: -2 },
   {
     eye: 2.8, chest: 1.6, lantern: 0.45,
     jaw: 24, claw: 42,
-    knee: -10, anklePitch: 8, thighPitch: 4,
-    hipY: 9.82, pad: 72, flap: 96
+    knee: -8, anklePitch: 8, thighPitch: 0, thighSwing: 0,
+    hipY: 9.82, pad: 72, flap: 92, shSwing: 26
   }
 ]);
 
@@ -547,12 +547,6 @@ for (let i = 0; i < 8; i++) {
   rock.scale.y = 0.6;
   rock.castShadow = true;
 }
-const mesaMat = std(0xc48962, 1, 0);
-[[-40, -36, 22, 6, 16], [48, -28, 18, 8, 14], [-55, 20, 26, 5, 20], [36, 42, 16, 7, 18]].forEach((m) => {
-  const mesh = add(scene, boxG(m[2], m[3], m[4]), mesaMat, m[0], m[3] / 2, m[1]);
-  mesh.castShadow = false;
-});
-
 const hip = new THREE.Group();
 scene.add(hip);
 const soles = [];
@@ -654,39 +648,27 @@ add(hip, plaqueShape(), plaqueMat, 0, 0.72, 2.32);
 
 function buildRamp(side) {
   const hinge = new THREE.Group();
-  hinge.position.set(side * 3.35, 0.42, -0.15);
+  hinge.position.set(side * 1.15, 0.12, 2.45);
   hip.add(hinge);
   const deck = new THREE.Group();
   hinge.add(deck);
-  add(deck, boxG(1.2, 0.12, 3.1), mats.sand, 0, 0, 1.55);
-  add(deck, boxG(0.08, 0.32, 3.0), mats.timber, 0.52, 0.16, 1.55);
-  add(deck, boxG(0.08, 0.32, 3.0), mats.timber, -0.52, 0.16, 1.55);
+  add(deck, boxG(1.15, 0.14, 1.45), mats.sand, 0, 0, 0.72);
+  add(deck, boxG(0.08, 0.28, 1.35), mats.timber, 0.5, 0.16, 0.72);
+  add(deck, boxG(0.08, 0.28, 1.35), mats.timber, -0.5, 0.16, 0.72);
   const outer = new THREE.Group();
-  outer.position.set(0, 0, 2.95);
+  outer.position.set(0, 0, 1.35);
   deck.add(outer);
-  add(outer, boxG(1.05, 0.1, 3.3), mats.adobeDeep, 0, 0, 1.65);
-  add(outer, boxG(0.07, 0.26, 3.1), mats.timberDark, 0.46, 0.14, 1.65);
-  add(outer, boxG(0.07, 0.26, 3.1), mats.timberDark, -0.46, 0.14, 1.65);
+  add(outer, boxG(1.05, 0.12, 3.15), mats.adobeDeep, 0, 0, 1.58);
+  add(outer, boxG(0.07, 0.24, 3.0), mats.timberDark, 0.44, 0.14, 1.58);
+  add(outer, boxG(0.07, 0.24, 3.0), mats.timberDark, -0.44, 0.14, 1.58);
   return { hinge, outer };
 }
 joints.rampL = buildRamp(-1);
 joints.rampR = buildRamp(1);
-const frontRamp = new THREE.Group();
-frontRamp.position.set(0, -1.15, 4.15);
-hip.add(frontRamp);
-add(frontRamp, boxG(1.7, 0.12, 3.4), mats.sand, 0, 0, 1.7);
-add(frontRamp, boxG(0.1, 0.28, 3.2), mats.timber, 0.75, 0.14, 1.7);
-add(frontRamp, boxG(0.1, 0.28, 3.2), mats.timber, -0.75, 0.14, 1.7);
-const frontOuter = new THREE.Group();
-frontOuter.position.set(0, 0, 3.2);
-frontRamp.add(frontOuter);
-add(frontOuter, boxG(1.5, 0.1, 3.0), mats.adobe, 0, 0, 1.5);
-joints.frontRamp = frontRamp;
-joints.frontOuter = frontOuter;
 
 function buildLeg(side) {
   const socket = new THREE.Group();
-  socket.position.set(side * 2.55, -0.2, -1.25);
+  socket.position.set(side * 2.05, -0.2, -1.15);
   hip.add(socket);
   const yaw = new THREE.Group();
   socket.add(yaw);
@@ -696,10 +678,11 @@ function buildLeg(side) {
   swing.add(twist);
   pin(swing, 1.5, 0.16);
 
-  const wallTopZ = 0.16;
-  add(twist, boxG(0.72, THIGH, 1.85), mats.adobe, 0, -THIGH / 2, -0.78);
-  add(twist, boxG(0.84, THIGH, 0.12), mats.sand, 0, -THIGH / 2, wallTopZ);
-  add(twist, boxG(0.18, THIGH, 0.18), mats.timberDark, side > 0 ? 0.28 : -0.28, -THIGH / 2, -0.2);
+  const wallTopZ = 0.22;
+  add(twist, boxG(1.62, THIGH, 1.62), mats.adobe, 0, -THIGH / 2, -0.58);
+  add(twist, boxG(1.74, THIGH, 0.14), mats.sand, 0, -THIGH / 2, wallTopZ);
+  add(twist, boxG(0.16, THIGH * 0.92, 0.2), mats.timberDark, side * 0.78, -THIGH / 2, -0.35);
+  add(twist, boxG(0.16, THIGH * 0.92, 0.2), mats.bronze, -side * 0.78, -THIGH / 2, -0.35);
   merlonsY(twist, -THIGH + 0.3, -0.3, wallTopZ + 0.16, mats.sand);
   const stakes = new THREE.Group();
   stakes.position.set(0, -THIGH / 2, wallTopZ + 0.34);
@@ -733,7 +716,7 @@ function buildLeg(side) {
   add(ankle, boxG(1.3, 0.32, 0.7), mats.bronze, 0, 0.12, -0.85);
   for (let i = -1; i <= 1; i++) {
     const toe = add(ankle, boxG(0.28, 0.22, 0.7), mats.timberDark, i * 0.48, -0.32, 2.15);
-    toe.rotation.x = -0.15;
+    toe.rotation.x = -0.04;
   }
   add(ankle, boxG(0.9, 0.18, 0.35), mats.iron, 0, -0.2, -0.95);
   const sole = new THREE.Object3D();
@@ -852,23 +835,27 @@ function buildArm(side, idx) {
   swing.add(pitch);
   const twist = new THREE.Group();
   pitch.add(twist);
-  const disc = add(clav, cylG(0.62, 0.22, 12), mats.bronze, side * 0.15, 0.05, 0);
+  add(clav, boxG(1.55, 0.48, 1.4), mats.adobeDeep, side * 0.2, 0.12, 0);
+  const disc = add(clav, cylG(0.82, 0.26, 14), mats.bronze, side * 0.35, 0.32, 0);
   disc.rotation.z = Math.PI / 2;
-  pin(swing, 1.35, 0.13);
-  add(twist, boxG(1.05, UARM, 1.15), mats.timber, 0, -UARM / 2, 0);
-  add(twist, boxG(1.15, 0.16, 1.25), mats.iron, 0, -UARM * 0.3, 0);
-  add(twist, boxG(1.15, 0.16, 1.25), mats.iron, 0, -UARM * 0.7, 0);
-  add(twist, boxG(0.2, UARM * 0.8, 0.2), mats.olive, 0.35, -UARM / 2, 0.4);
+  pin(swing, 1.7, 0.16);
+  add(twist, boxG(1.58, UARM, 1.48), mats.adobe, 0, -UARM / 2, 0);
+  add(twist, boxG(1.72, 0.2, 1.62), mats.sand, 0, -UARM * 0.22, 0);
+  add(twist, boxG(1.72, 0.18, 1.62), mats.iron, 0, -UARM * 0.55, 0);
+  add(twist, boxG(1.72, 0.18, 1.62), mats.bronze, 0, -UARM * 0.82, 0);
+  add(twist, boxG(0.22, UARM * 0.78, 0.22), mats.timber, 0.62, -UARM / 2, 0.55);
+  add(twist, boxG(0.22, UARM * 0.78, 0.22), mats.timberDark, -0.62, -UARM / 2, 0.55);
 
   const elbow = new THREE.Group();
   elbow.position.set(0, -UARM, 0);
   twist.add(elbow);
-  pin(elbow, 1.4, 0.15);
-  add(elbow, boxG(0.9, FARM, 1.85), mats.timber, 0, -FARM / 2, 0);
+  pin(elbow, 1.85, 0.18);
+  add(elbow, boxG(1.5, FARM, 1.72), mats.adobeLite, 0, -FARM / 2, 0.04);
+  add(elbow, boxG(1.64, 0.16, 1.86), mats.bronze, 0, -FARM * 0.32, 0.04);
+  add(elbow, boxG(1.64, 0.16, 1.86), mats.iron, 0, -FARM * 0.72, 0.04);
   for (let i = 0; i < 4; i++) {
-    add(elbow, boxG(0.12, FARM * 0.92, 0.16), mats.timberDark, -0.28 + i * 0.18, -FARM / 2, 0.88);
+    add(elbow, boxG(0.2, FARM * 0.9, 0.14), mats.timber, -0.52 + i * 0.34, -FARM / 2, 0.96);
   }
-  add(elbow, boxG(0.95, 0.12, 1.95), mats.iron, 0, -FARM * 0.5, 0);
 
   const flap = new THREE.Group();
   flap.position.set(0, -FARM * 0.45, -0.92);
@@ -880,7 +867,7 @@ function buildArm(side, idx) {
   const wrist = new THREE.Group();
   wrist.position.set(0, -FARM, side * 0.08);
   elbow.add(wrist);
-  add(wrist, boxG(0.7, 0.4, 0.8), mats.bronze, 0, -0.2, 0);
+  add(wrist, boxG(1.15, 0.48, 1.05), mats.bronze, 0, -0.22, 0);
   const fingers = [];
   [[-0.22, 0], [0.22, 0], [0, 0.12]].forEach((slot, i) => {
     const f = new THREE.Group();
@@ -897,6 +884,26 @@ joints.armL = buildArm(-1, 0);
 joints.armR = buildArm(1, 1);
 
 const _v = new THREE.Vector3();
+const _shin = new THREE.Vector3();
+const _footUp = new THREE.Vector3();
+const _worldUp = new THREE.Vector3(0, 1, 0);
+const _qA = new THREE.Quaternion();
+const _qB = new THREE.Quaternion();
+const _qC = new THREE.Quaternion();
+function levelPlantedFeet() {
+  for (const leg of [joints.legL, joints.legR]) {
+    _shin.set(0, -1, 0).applyQuaternion(leg.knee.getWorldQuaternion(_qA));
+    if (_shin.y > -0.9) continue;
+    leg.ankle.getWorldQuaternion(_qB);
+    _footUp.set(0, 1, 0).applyQuaternion(_qB);
+    if (_footUp.y > 0.992) continue;
+    _qC.setFromUnitVectors(_footUp, _worldUp);
+    _qC.multiply(_qB);
+    leg.knee.getWorldQuaternion(_qA);
+    _qA.invert();
+    leg.ankle.quaternion.copy(_qA.multiply(_qC));
+  }
+}
 function applyPose(p) {
   hip.position.y = p.hipY;
   hip.rotation.x = p.hipPitch * DEG;
@@ -933,14 +940,14 @@ function applyPose(p) {
   bar.rotation.z = p.bar * DEG;
   joints.rampL.hinge.rotation.x = p.rampRot * DEG;
   joints.rampR.hinge.rotation.x = p.rampRot * DEG;
-  joints.rampL.outer.position.z = 2.7 + p.rampSlide * 2.6;
-  joints.rampR.outer.position.z = 2.7 + p.rampSlide * 2.6;
-  frontRamp.rotation.x = p.rampRot * DEG;
-  frontOuter.position.z = 2.9 + p.rampSlide * 2.4;
+  joints.rampL.outer.position.z = 1.25 + p.rampSlide * 2.7;
+  joints.rampR.outer.position.z = 1.25 + p.rampSlide * 2.7;
   padH.rotation.x = p.pad * DEG;
   joints.turretL.rotation.x = -p.turret * DEG;
   joints.turretR.rotation.x = -p.turret * DEG;
 
+  hip.updateMatrixWorld(true);
+  levelPlantedFeet();
   hip.updateMatrixWorld(true);
   let low = Infinity;
   for (const s of soles) {
@@ -969,30 +976,45 @@ let playing = false;
 let dir = 1;
 let speed = 1;
 let userMoved = false;
-const cam = { theta: 0.62, phi: 0.94, radius: 34, target: new THREE.Vector3(0, 1.7, 0.2) };
+const cam = { theta: 0.55, phi: 1.05, radius: 40, target: new THREE.Vector3(0, 4, 0) };
 const pointers = new Map();
 let pinchDist = 0;
+const fitBox = new THREE.Box3();
+const fitCenter = new THREE.Vector3();
+const fitSize = new THREE.Vector3();
+const fitAim = new THREE.Vector3();
 
-function idealY() { return 1.7 + progress * 3.9; }
-function idealPhi() { return 0.94 + progress * 0.2; }
-function idealRadius() {
-  const aspect = Math.max(0.48, window.innerWidth / Math.max(1, window.innerHeight));
+function idealPhi() { return 1.0 + progress * 0.08; }
+function autoFit() {
+  fitBox.setFromObject(hip);
+  if (fitBox.isEmpty()) return null;
+  fitBox.getCenter(fitCenter);
+  fitBox.getSize(fitSize);
+  const panel = $("panel").getBoundingClientRect();
+  const titleBlock = window.innerWidth < 720 ? 112 : 76;
+  const usableTop = titleBlock;
+  const usableBottom = Math.max(usableTop + 140, window.innerHeight - panel.height - 18);
+  const usableH = usableBottom - usableTop;
   const vFov = camera.fov * DEG;
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
-  const wide = 16.5;
-  const tall = 10 + progress * 12;
-  const distH = (wide * 0.6) / Math.tan(hFov / 2);
-  const distV = (tall * 0.6) / Math.tan(vFov / 2);
-  return clamp(Math.max(32 + progress * 14, distH, distV), 20, 90);
+  const vFill = clamp(usableH / window.innerHeight, 0.34, 0.92);
+  const span = Math.max(fitSize.x, fitSize.z);
+  const distV = (fitSize.y * 0.58) / Math.tan(vFov / 2) / vFill;
+  const distH = (span * 0.62) / Math.tan(hFov / 2);
+  const dist = clamp(Math.max(distV, distH) * 1.06, 16, 96);
+  const usableMid = (usableTop + usableBottom) / 2;
+  const ndc = (window.innerHeight / 2 - usableMid) / (window.innerHeight / 2);
+  fitAim.copy(fitCenter);
+  fitAim.y -= Math.tan(vFov / 2) * dist * ndc * 0.92;
+  return dist;
 }
 function updateCamera() {
-  const follow = userMoved ? 0.06 : 0.14;
-  cam.target.y += (idealY() - cam.target.y) * follow;
-  cam.target.x += (0 - cam.target.x) * (userMoved ? 0 : 0.1);
-  cam.target.z += (0.2 - cam.target.z) * (userMoved ? 0 : 0.1);
-  if (!userMoved) {
-    cam.radius += (idealRadius() - cam.radius) * 0.1;
-    cam.phi += (idealPhi() - cam.phi) * 0.08;
+  const fit = userMoved ? null : autoFit();
+  if (fit) {
+    cam.target.copy(fitAim);
+    cam.radius = fit;
+    cam.phi = idealPhi();
   }
   const sp = Math.sin(cam.phi);
   camera.position.set(
@@ -1009,10 +1031,13 @@ function updateCamera() {
 
 function resetView() {
   userMoved = false;
-  cam.theta = 0.62;
+  cam.theta = 0.55;
   cam.phi = idealPhi();
-  cam.radius = idealRadius();
-  cam.target.set(0, idealY(), 0.2);
+  const dist = autoFit();
+  if (dist) {
+    cam.radius = dist;
+    cam.target.copy(fitAim);
+  }
 }
 
 const scrub = $("scrub");
@@ -1259,8 +1284,8 @@ function frame(now) {
 
 setProgress(0);
 resize();
-resetView();
 applyPose(sample(0));
+resetView();
 updateCamera();
 renderer.render(scene, camera);
 requestAnimationFrame(frame);
