@@ -1,7 +1,7 @@
 {
   "name": "#CTDArcade",
   "short_name": "CTDArcade",
-  "description": "Nine browser games in one arcade. Pick a cabinet and play.",
+  "description": "Ten browser games in one arcade. Pick a cabinet and play.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

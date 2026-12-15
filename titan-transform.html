@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="A neon spaceport city transforms into a giant robot, then reverts. A #CTDArcade exhibit.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Titan">
+<title>TITAN TRANSFORM - #CTDArcade</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root { --cyan: #36e0ff; --pink: #ff3d9a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: #f6f2ff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 42% at 50% 100%, rgba(255, 45, 154, .38), transparent 68%),
+    radial-gradient(70% 36% at 50% 0%, rgba(54, 224, 255, .2), transparent 72%),
+    #000;
+}
+#stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(118px + env(safe-area-inset-bottom));
+}
+audio {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  background: transparent;
+}
+.layer.on { opacity: 1; z-index: 2; }
+.back, #fs, #mute {
+  position: fixed;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 10px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  color: #d9fbff;
+  border: 1px solid rgba(54, 224, 255, .75);
+  font: 800 12px/1 system-ui, sans-serif;
+  letter-spacing: .04em;
+  text-decoration: none;
+  touch-action: manipulation;
+  box-shadow: 0 0 10px rgba(54, 224, 255, .35);
+}
+.back { left: calc(env(safe-area-inset-left) + 10px); }
+#fs {
+  right: calc(env(safe-area-inset-right) + 10px);
+  cursor: pointer;
+}
+#mute {
+  right: calc(env(safe-area-inset-right) + 108px);
+  cursor: pointer;
+}
+.back:focus-visible, #fs:focus-visible, #mute:focus-visible, #go:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: 3px;
+}
+#dock {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+}
+.credit {
+  position: fixed;
+  z-index: 5;
+  left: 8px;
+  right: 8px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font: 600 10px/1.2 system-ui, sans-serif;
+  color: rgba(217, 251, 255, .72);
+  pointer-events: none;
+}
+#go {
+  width: min(640px, 100%);
+  min-height: 76px;
+  border: 2px solid #f3ffff;
+  border-radius: 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: 900 clamp(28px, 6vw, 48px)/1 "Arial Black", Impact, system-ui, sans-serif;
+  letter-spacing: .16em;
+  color: #071018;
+  background: linear-gradient(180deg, #f4ffff 0%, #7af6ff 30%, #36e0ff 54%, #ff4fd8 145%);
+  box-shadow:
+    0 0 12px rgba(255, 255, 255, .85),
+    0 0 28px rgba(54, 224, 255, .95),
+    0 0 64px rgba(255, 61, 154, .75),
+    inset 0 0 18px rgba(255, 255, 255, .55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+#go:hover { filter: brightness(1.08); }
+#go:active { transform: translateY(2px); }
+#err {
+  position: fixed;
+  z-index: 8;
+  left: 16px;
+  right: 16px;
+  top: 42%;
+  margin: 0 auto;
+  max-width: 28rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #2a0618;
+  color: #ffe1f2;
+  border: 1px solid rgba(255, 61, 154, .7);
+  font: 700 14px/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+@media (max-height: 520px) {
+  #go { min-height: 52px; font-size: 22px; letter-spacing: .12em; }
+  #stage { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .credit { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #go:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="back" href="./">Back to Arcade</a>
+<button type="button" id="mute" aria-pressed="false" aria-label="Mute sound">Mute</button>
+<button type="button" id="fs" aria-label="Enter fullscreen">Fullscreen</button>
+<audio id="forward-audio" src="titan-video/forward_audio.m4a" preload="auto"></audio>
+<audio id="reverse-audio" src="titan-video/reverse_audio.m4a" preload="auto"></audio>
+<div id="stage">
+  <img id="city" class="layer on" src="titan-video/poster_city.jpg" width="1920" height="1080" alt="Neon spaceport city" draggable="false">
+  <img id="robot" class="layer" src="titan-video/poster_robot.jpg" width="1920" height="1080" alt="Giant robot" draggable="false">
+  <video id="forward" class="layer" src="titan-video/titan_forward.mp4" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+  <video id="reverse" class="layer" src="titan-video/titan_reverse.mp4" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+</div>
+<div id="dock">
+  <button type="button" id="go" aria-label="Transform the city into the robot">TRANSFORM</button>
+</div>
+<p class="credit">Music and sound effects: original, made for Critically Thinking and Drinking (CTD).</p>
+<p id="err" hidden></p>
+<script>
+"use strict";
+(function () {
+  var DURATION = 55;
+
+  var forward = document.getElementById("forward");
+  var reverse = document.getElementById("reverse");
+  var forwardAudio = document.getElementById("forward-audio");
+  var reverseAudio = document.getElementById("reverse-audio");
+  var city = document.getElementById("city");
+  var robot = document.getElementById("robot");
+  var go = document.getElementById("go");
+  var fs = document.getElementById("fs");
+  var mute = document.getElementById("mute");
+
+  var phase = "city";
+  var soundOn = true;
+  var busy = false;
+  var epoch = 0;
+  var raf = 0;
+  var layers = { city: city, robot: robot, forward: forward, reverse: reverse };
+
+  [forward, reverse].forEach(function (video) {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.volume = 0;
+    video.playsInline = true;
+    video.controls = false;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.preload = "auto";
+  });
+  [forwardAudio, reverseAudio].forEach(function (audio) {
+    audio.preload = "auto";
+    audio.muted = false;
+    audio.volume = 1;
+    audio.controls = false;
+  });
+
+  function label(text) {
+    go.textContent = text;
+    go.setAttribute("aria-label", text === "TRANSFORM"
+      ? "Transform the city into the robot"
+      : "Revert the robot into the city");
+  }
+
+  function show(name) {
+    Object.keys(layers).forEach(function (key) {
+      var on = key === name;
+      layers[key].classList.toggle("on", on);
+      layers[key].setAttribute("aria-hidden", on ? "false" : "true");
+    });
+  }
+
+  function stopTick() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function stopAudio() {
+    forwardAudio.pause();
+    reverseAudio.pause();
+  }
+
+  function holdCity() {
+    phase = "city";
+    stopTick();
+    forward.pause();
+    reverse.pause();
+    stopAudio();
+    show("city");
+    label("TRANSFORM");
+  }
+
+  function holdRobot() {
+    phase = "robot";
+    stopTick();
+    forward.pause();
+    reverse.pause();
+    stopAudio();
+    show("robot");
+    label("REVERT");
+  }
+
+  function playTrack(audio) {
+    var token = epoch;
+    var kind = audio === forwardAudio ? "forward" : "reverse";
+    audio.muted = !soundOn;
+    var pending = audio.play();
+    function guard() {
+      if (token !== epoch || !soundOn || phase !== kind) audio.pause();
+    }
+    if (pending && pending.then) pending.then(guard, function () {});
+    return pending || Promise.resolve();
+  }
+
+  function align(video, audio) {
+    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+    if (!other.paused) other.pause();
+    forward.muted = true;
+    reverse.muted = true;
+    if (!soundOn) {
+      if (!audio.paused) audio.pause();
+      return;
+    }
+    audio.muted = false;
+    if (audio.seeking) return;
+    if (Math.abs(audio.currentTime - video.currentTime) > 0.1) {
+      try { audio.currentTime = video.currentTime; } catch (err) {}
+    }
+    if (audio.paused) playTrack(audio);
+  }
+
+  function tick() {
+    if (phase === "forward") {
+      var end = forward.duration;
+      if (forward.ended || (isFinite(end) && end > 0 && forward.currentTime >= end - 0.04)) {
+        holdRobot();
+        return;
+      }
+      align(forward, forwardAudio);
+    } else if (phase === "reverse") {
+      var endR = reverse.duration;
+      if (reverse.ended || (isFinite(endR) && endR > 0 && reverse.currentTime >= endR - 0.04)) {
+        holdCity();
+        return;
+      }
+      align(reverse, reverseAudio);
+    } else {
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function startTick() {
+    stopTick();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function whenReady(video) {
+    if (video.readyState >= 1 && isFinite(video.duration)) return Promise.resolve();
+    return new Promise(function (resolve) {
+      function done() {
+        video.removeEventListener("loadedmetadata", done);
+        clearTimeout(timer);
+        resolve();
+      }
+      var timer = setTimeout(done, 8000);
+      video.addEventListener("loadedmetadata", done);
+    });
+  }
+
+  function seekTo(video, time) {
+    return whenReady(video).then(function () {
+      var maxT = Math.max(0, video.duration - 0.001);
+      var target = Math.min(Math.max(time, 0), maxT);
+      function attempt() {
+        return new Promise(function (resolve) {
+          video.pause();
+          if (Math.abs(video.currentTime - target) <= 0.03 && video.readyState >= 2) {
+            resolve(true);
+            return;
+          }
+          var settled = false;
+          function finish(ok) {
+            if (settled) return;
+            settled = true;
+            video.removeEventListener("seeked", onSeeked);
+            clearTimeout(timer);
+            resolve(!!ok && Math.abs(video.currentTime - target) <= 0.12);
+          }
+          function onSeeked() { finish(true); }
+          var timer = setTimeout(function () { finish(false); }, 1200);
+          video.addEventListener("seeked", onSeeked);
+          try {
+            // Keep this video hidden until the caller swaps visibility.
+            video.currentTime = target;
+          } catch (err) {
+            finish(false);
+          }
+        });
+      }
+      return attempt().then(function (ok) {
+        if (ok) return;
+        return attempt();
+      });
+    });
+  }
+
+  function prime(video) {
+    video.muted = true;
+    // Already playing: freeze it now so a mirror sample cannot drift.
+    // play() on a paused video has to happen inside the gesture, then we
+    // pause again once `playing` fires so that start cannot land on top of
+    // the seek we run next.
+    if (!video.paused) {
+      video.pause();
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        video.removeEventListener("playing", finish);
+        video.pause();
+        resolve();
+      }
+      video.addEventListener("playing", finish);
+      var pending = video.play();
+      if (pending && pending.then) pending.then(function () {}, finish);
+      else finish();
+      setTimeout(finish, 800);
+    });
+  }
+
+  function primeAudio(audio) {
+    var token = epoch;
+    // Silent play() inside the tap or key unlocks the element for iPhone Safari.
+    // The audible play happens only after the matching video has been seeked.
+    audio.muted = true;
+    if (!audio.paused) {
+      audio.pause();
+      audio.muted = !soundOn;
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        audio.removeEventListener("playing", finish);
+        audio.pause();
+        if (token === epoch) audio.muted = !soundOn;
+        resolve();
+      }
+      audio.addEventListener("playing", finish);
+      var pending = audio.play();
+      if (pending && pending.then) pending.then(function () {}, finish);
+      else finish();
+      setTimeout(finish, 800);
+    });
+  }
+
+  function unlockBoth() {
+    return Promise.all([
+      prime(forward),
+      prime(reverse),
+      primeAudio(forwardAudio),
+      primeAudio(reverseAudio)
+    ]);
+  }
+
+  function afterPresented(video) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      }
+      var timer = setTimeout(finish, 320);
+      if (typeof video.requestVideoFrameCallback === "function") {
+        try {
+          video.requestVideoFrameCallback(function () { finish(); });
+          return;
+        } catch (err) {}
+      }
+      requestAnimationFrame(function () { finish(); });
+    });
+  }
+
+  function begin(video, audio, name, text, token) {
+    var pending = video.play();
+    if (pending && pending.catch) pending.catch(function () {});
+    return afterPresented(video).then(function () {
+      if (token !== epoch) return;
+      var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+      other.pause();
+      show(name);
+      phase = name;
+      label(text);
+      if (video.paused) {
+        var again = video.play();
+        if (again && again.catch) again.catch(function () {});
+      }
+      if (!soundOn) {
+        audio.pause();
+        startTick();
+        return;
+      }
+      var drifted = Math.abs(audio.currentTime - video.currentTime) > 0.08;
+      var ready = drifted ? seekTo(audio, video.currentTime) : Promise.resolve();
+      return ready.then(function () {
+        if (token !== epoch || phase !== name) return;
+        playTrack(audio);
+        startTick();
+      });
+    });
+  }
+
+  function runForward(time, token) {
+    reverse.pause();
+    reverseAudio.pause();
+    return Promise.all([
+      seekTo(forward, time),
+      seekTo(forwardAudio, time)
+    ]).then(function () {
+      if (token !== epoch) return;
+      return begin(forward, forwardAudio, "forward", "REVERT", token);
+    });
+  }
+
+  function runReverse(time, token) {
+    var endR = reverse.duration;
+    if (isFinite(endR) && endR > 0 && time >= endR - 0.05) {
+      holdCity();
+      return Promise.resolve();
+    }
+    var at = Math.max(0, time);
+    forward.pause();
+    forwardAudio.pause();
+    return Promise.all([
+      seekTo(reverse, at),
+      seekTo(reverseAudio, at)
+    ]).then(function () {
+      if (token !== epoch) return;
+      return begin(reverse, reverseAudio, "reverse", "TRANSFORM", token);
+    });
+  }
+
+  function toggle() {
+    if (busy) return;
+    busy = true;
+    var token = ++epoch;
+    stopTick();
+    var from = phase;
+    var at = from === "forward" ? forward.currentTime : from === "reverse" ? reverse.currentTime : 0;
+    phase = "switching";
+
+    // play() runs now, in the gesture. Seeking waits until that call settles.
+    var unlocked = unlockBoth();
+    var job = unlocked.then(function () {
+      if (token !== epoch) return;
+      if (from === "city") return runForward(0, token);
+      if (from === "robot") return runReverse(0, token);
+      if (from === "forward") return runReverse(DURATION - at, token);
+      if (from === "reverse") {
+        var dest = DURATION - at;
+        var end = forward.duration;
+        if (isFinite(end) && dest >= end - 0.05) {
+          holdRobot();
+          return;
+        }
+        return runForward(dest, token);
+      }
+    });
+
+    Promise.resolve(job).then(function () {
+      if (token === epoch) busy = false;
+    }, function () {
+      if (token === epoch) busy = false;
+    });
+  }
+
+  go.addEventListener("click", toggle);
+
+  function setSound(on) {
+    soundOn = on;
+    mute.textContent = soundOn ? "Mute" : "Unmute";
+    mute.setAttribute("aria-label", soundOn ? "Mute sound" : "Unmute sound");
+    mute.setAttribute("aria-pressed", soundOn ? "false" : "true");
+    if (!soundOn) {
+      forwardAudio.muted = true;
+      reverseAudio.muted = true;
+      stopAudio();
+      return;
+    }
+    var video = phase === "reverse" ? reverse : phase === "forward" ? forward : null;
+    var audio = phase === "reverse" ? reverseAudio : forwardAudio;
+    forwardAudio.muted = phase !== "forward";
+    reverseAudio.muted = phase !== "reverse";
+    if (!video) return;
+    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
+    other.pause();
+    if (Math.abs(audio.currentTime - video.currentTime) > 0.08) {
+      try { audio.currentTime = video.currentTime; } catch (err) {}
+    }
+    playTrack(audio);
+  }
+
+  mute.addEventListener("click", function () {
+    setSound(!soundOn);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    var em = e.key === "m" || e.key === "M" || e.code === "KeyM";
+    if (em) {
+      e.preventDefault();
+      setSound(!soundOn);
+      return;
+    }
+    var space = e.code === "Space" || e.key === " ";
+    var tee = e.key === "t" || e.key === "T" || e.code === "KeyT";
+    if (!space && !tee) return;
+    // Space on a focused button is that button's click. Don't toggle twice.
+    if (space && tag === "BUTTON") return;
+    e.preventDefault();
+    toggle();
+  });
+
+  forward.addEventListener("ended", function () {
+    if (phase === "forward") holdRobot();
+  });
+  reverse.addEventListener("ended", function () {
+    if (phase === "reverse") holdCity();
+  });
+
+  function fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFs() {
+    var on = !!fullscreenElement();
+    fs.textContent = on ? "Exit" : "Fullscreen";
+    fs.setAttribute("aria-label", on ? "Exit fullscreen" : "Enter fullscreen");
+  }
+
+  function videoFullscreen() {
+    var video = phase === "reverse" ? reverse : forward;
+    var enter = video.webkitEnterFullscreen || video.webkitRequestFullscreen;
+    if (!enter) return;
+    try { enter.call(video); } catch (err) {}
+  }
+
+  fs.addEventListener("click", function () {
+    if (fullscreenElement()) {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        try { exit.call(document); } catch (err) {}
+      }
+      return;
+    }
+    var root = document.documentElement;
+    var req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!req) {
+      videoFullscreen();
+      return;
+    }
+    var result;
+    try { result = req.call(root); } catch (err) { result = null; }
+    if (result && typeof result.catch === "function") result.catch(videoFullscreen);
+  });
+
+  document.addEventListener("fullscreenchange", syncFs);
+  document.addEventListener("webkitfullscreenchange", syncFs);
+
+  function fail(text) {
+    var node = document.getElementById("err");
+    node.hidden = false;
+    node.textContent = text;
+  }
+  forward.addEventListener("error", function () { fail("The transform video could not be loaded."); });
+  reverse.addEventListener("error", function () { fail("The revert video could not be loaded."); });
+
+  show("city");
+  label("TRANSFORM");
+})();
+</script>
+</body>
+</html>
