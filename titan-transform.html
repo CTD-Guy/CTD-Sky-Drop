@@ -38,13 +38,6 @@ body {
   top: 0;
   bottom: calc(118px + env(safe-area-inset-bottom));
 }
-audio {
-  position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-}
 .layer {
   position: absolute;
   inset: 0;
@@ -156,13 +149,11 @@ audio {
 <a class="back" href="./">Back to Arcade</a>
 <button type="button" id="mute" aria-pressed="false" aria-label="Mute sound">Mute</button>
 <button type="button" id="fs" aria-label="Enter fullscreen">Fullscreen</button>
-<audio id="forward-audio" src="titan-video/forward_audio.m4a" preload="auto"></audio>
-<audio id="reverse-audio" src="titan-video/reverse_audio.m4a" preload="auto"></audio>
 <div id="stage">
   <img id="city" class="layer on" src="titan-video/poster_city.jpg" width="1920" height="1080" alt="Neon spaceport city" draggable="false">
   <img id="robot" class="layer" src="titan-video/poster_robot.jpg" width="1920" height="1080" alt="Giant robot" draggable="false">
-  <video id="forward" class="layer" src="titan-video/titan_forward.mp4" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
-  <video id="reverse" class="layer" src="titan-video/titan_reverse.mp4" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+  <video id="forward" class="layer" src="titan-video/titan_forward.mp4" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+  <video id="reverse" class="layer" src="titan-video/titan_reverse.mp4" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
 </div>
 <div id="dock">
   <button type="button" id="go" aria-label="Transform the city into the robot">TRANSFORM</button>
@@ -176,8 +167,6 @@ audio {
 
   var forward = document.getElementById("forward");
   var reverse = document.getElementById("reverse");
-  var forwardAudio = document.getElementById("forward-audio");
-  var reverseAudio = document.getElementById("reverse-audio");
   var city = document.getElementById("city");
   var robot = document.getElementById("robot");
   var go = document.getElementById("go");
@@ -187,26 +176,19 @@ audio {
   var phase = "city";
   var soundOn = true;
   var busy = false;
-  var epoch = 0;
   var raf = 0;
   var layers = { city: city, robot: robot, forward: forward, reverse: reverse };
 
   [forward, reverse].forEach(function (video) {
-    video.muted = true;
-    video.defaultMuted = true;
-    video.volume = 0;
     video.playsInline = true;
     video.controls = false;
-    video.setAttribute("muted", "");
+    video.volume = 1;
+    video.preload = "auto";
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
-    video.preload = "auto";
-  });
-  [forwardAudio, reverseAudio].forEach(function (audio) {
-    audio.preload = "auto";
-    audio.muted = false;
-    audio.volume = 1;
-    audio.controls = false;
+    // Stay paused until the tap. Do not play muted first: iPhone Safari
+    // treats that as the gesture and then blocks sound.
+    video.pause();
   });
 
   function label(text) {
@@ -229,58 +211,29 @@ audio {
     raf = 0;
   }
 
-  function stopAudio() {
-    forwardAudio.pause();
-    reverseAudio.pause();
+  function quiet(video) {
+    video.pause();
+    video.muted = true;
   }
 
   function holdCity() {
     phase = "city";
+    busy = false;
     stopTick();
-    forward.pause();
-    reverse.pause();
-    stopAudio();
+    quiet(forward);
+    quiet(reverse);
     show("city");
     label("TRANSFORM");
   }
 
   function holdRobot() {
     phase = "robot";
+    busy = false;
     stopTick();
-    forward.pause();
-    reverse.pause();
-    stopAudio();
+    quiet(forward);
+    quiet(reverse);
     show("robot");
     label("REVERT");
-  }
-
-  function playTrack(audio) {
-    var token = epoch;
-    var kind = audio === forwardAudio ? "forward" : "reverse";
-    audio.muted = !soundOn;
-    var pending = audio.play();
-    function guard() {
-      if (token !== epoch || !soundOn || phase !== kind) audio.pause();
-    }
-    if (pending && pending.then) pending.then(guard, function () {});
-    return pending || Promise.resolve();
-  }
-
-  function align(video, audio) {
-    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
-    if (!other.paused) other.pause();
-    forward.muted = true;
-    reverse.muted = true;
-    if (!soundOn) {
-      if (!audio.paused) audio.pause();
-      return;
-    }
-    audio.muted = false;
-    if (audio.seeking) return;
-    if (Math.abs(audio.currentTime - video.currentTime) > 0.1) {
-      try { audio.currentTime = video.currentTime; } catch (err) {}
-    }
-    if (audio.paused) playTrack(audio);
   }
 
   function tick() {
@@ -290,14 +243,12 @@ audio {
         holdRobot();
         return;
       }
-      align(forward, forwardAudio);
     } else if (phase === "reverse") {
       var endR = reverse.duration;
       if (reverse.ended || (isFinite(endR) && endR > 0 && reverse.currentTime >= endR - 0.04)) {
         holdCity();
         return;
       }
-      align(reverse, reverseAudio);
     } else {
       return;
     }
@@ -309,257 +260,113 @@ audio {
     raf = requestAnimationFrame(tick);
   }
 
-  function whenReady(video) {
-    if (video.readyState >= 1 && isFinite(video.duration)) return Promise.resolve();
-    return new Promise(function (resolve) {
-      function done() {
-        video.removeEventListener("loadedmetadata", done);
-        clearTimeout(timer);
-        resolve();
-      }
-      var timer = setTimeout(done, 8000);
-      video.addEventListener("loadedmetadata", done);
-    });
+  function clampTime(video, time) {
+    var end = video.duration;
+    var maxT = (isFinite(end) && end > 0) ? Math.max(0, end - 0.001) : DURATION;
+    return Math.min(Math.max(time, 0), maxT);
   }
 
-  function seekTo(video, time) {
-    return whenReady(video).then(function () {
-      var maxT = Math.max(0, video.duration - 0.001);
-      var target = Math.min(Math.max(time, 0), maxT);
-      function attempt() {
-        return new Promise(function (resolve) {
-          video.pause();
-          if (Math.abs(video.currentTime - target) <= 0.03 && video.readyState >= 2) {
-            resolve(true);
-            return;
-          }
-          var settled = false;
-          function finish(ok) {
-            if (settled) return;
-            settled = true;
-            video.removeEventListener("seeked", onSeeked);
-            clearTimeout(timer);
-            resolve(!!ok && Math.abs(video.currentTime - target) <= 0.12);
-          }
-          function onSeeked() { finish(true); }
-          var timer = setTimeout(function () { finish(false); }, 1200);
-          video.addEventListener("seeked", onSeeked);
-          try {
-            // Keep this video hidden until the caller swaps visibility.
-            video.currentTime = target;
-          } catch (err) {
-            finish(false);
-          }
-        });
-      }
-      return attempt().then(function (ok) {
-        if (ok) return;
-        return attempt();
-      });
-    });
+  function nearEnd(video, time) {
+    var end = video.duration;
+    if (!(isFinite(end) && end > 0)) end = DURATION;
+    return time >= end - 0.05;
   }
 
-  function prime(video) {
-    video.muted = true;
-    // Already playing: freeze it now so a mirror sample cannot drift.
-    // play() on a paused video has to happen inside the gesture, then we
-    // pause again once `playing` fires so that start cannot land on top of
-    // the seek we run next.
-    if (!video.paused) {
-      video.pause();
-      return Promise.resolve();
+  // Runs inside the tap or key handler. muted is cleared, then play() is
+  // called, before this function returns. iPhone Safari only allows sound
+  // for that first play().
+  function playClip(video, time, name, text) {
+    var other = video === forward ? reverse : forward;
+    quiet(other);
+    var target = clampTime(video, time);
+    var needsSeek = Math.abs(video.currentTime - target) > 0.05;
+    if (needsSeek) {
+      try { video.currentTime = target; } catch (err) {}
     }
-    return new Promise(function (resolve) {
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        video.removeEventListener("playing", finish);
-        video.pause();
-        resolve();
-      }
-      video.addEventListener("playing", finish);
-      var pending = video.play();
-      if (pending && pending.then) pending.then(function () {}, finish);
-      else finish();
-      setTimeout(finish, 800);
-    });
-  }
-
-  function primeAudio(audio) {
-    var token = epoch;
-    // Silent play() inside the tap or key unlocks the element for iPhone Safari.
-    // The audible play happens only after the matching video has been seeked.
-    audio.muted = true;
-    if (!audio.paused) {
-      audio.pause();
-      audio.muted = !soundOn;
-      return Promise.resolve();
-    }
-    return new Promise(function (resolve) {
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        audio.removeEventListener("playing", finish);
-        audio.pause();
-        if (token === epoch) audio.muted = !soundOn;
-        resolve();
-      }
-      audio.addEventListener("playing", finish);
-      var pending = audio.play();
-      if (pending && pending.then) pending.then(function () {}, finish);
-      else finish();
-      setTimeout(finish, 800);
-    });
-  }
-
-  function unlockBoth() {
-    return Promise.all([
-      prime(forward),
-      prime(reverse),
-      primeAudio(forwardAudio),
-      primeAudio(reverseAudio)
-    ]);
-  }
-
-  function afterPresented(video) {
-    return new Promise(function (resolve) {
-      var settled = false;
-      function finish() {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve();
-      }
-      var timer = setTimeout(finish, 320);
-      if (typeof video.requestVideoFrameCallback === "function") {
-        try {
-          video.requestVideoFrameCallback(function () { finish(); });
-          return;
-        } catch (err) {}
-      }
-      requestAnimationFrame(function () { finish(); });
-    });
-  }
-
-  function begin(video, audio, name, text, token) {
+    video.volume = 1;
+    video.defaultMuted = false;
+    video.muted = !soundOn;
+    if (soundOn) video.removeAttribute("muted");
     var pending = video.play();
     if (pending && pending.catch) pending.catch(function () {});
-    return afterPresented(video).then(function () {
-      if (token !== epoch) return;
-      var other = audio === forwardAudio ? reverseAudio : forwardAudio;
-      other.pause();
+    function reveal() {
       show(name);
       phase = name;
       label(text);
-      if (video.paused) {
-        var again = video.play();
-        if (again && again.catch) again.catch(function () {});
-      }
-      if (!soundOn) {
-        audio.pause();
-        startTick();
-        return;
-      }
-      var drifted = Math.abs(audio.currentTime - video.currentTime) > 0.08;
-      var ready = drifted ? seekTo(audio, video.currentTime) : Promise.resolve();
-      return ready.then(function () {
-        if (token !== epoch || phase !== name) return;
-        playTrack(audio);
-        startTick();
-      });
-    });
-  }
-
-  function runForward(time, token) {
-    reverse.pause();
-    reverseAudio.pause();
-    return Promise.all([
-      seekTo(forward, time),
-      seekTo(forwardAudio, time)
-    ]).then(function () {
-      if (token !== epoch) return;
-      return begin(forward, forwardAudio, "forward", "REVERT", token);
-    });
-  }
-
-  function runReverse(time, token) {
-    var endR = reverse.duration;
-    if (isFinite(endR) && endR > 0 && time >= endR - 0.05) {
-      holdCity();
-      return Promise.resolve();
+      busy = false;
+      startTick();
     }
-    var at = Math.max(0, time);
-    forward.pause();
-    forwardAudio.pause();
-    return Promise.all([
-      seekTo(reverse, at),
-      seekTo(reverseAudio, at)
-    ]).then(function () {
-      if (token !== epoch) return;
-      return begin(reverse, reverseAudio, "reverse", "TRANSFORM", token);
-    });
+    if (!needsSeek) {
+      reveal();
+      return;
+    }
+    busy = true;
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      video.removeEventListener("seeked", finish);
+      reveal();
+    }
+    video.addEventListener("seeked", finish);
+    setTimeout(finish, 800);
   }
 
   function toggle() {
     if (busy) return;
-    busy = true;
-    var token = ++epoch;
     stopTick();
     var from = phase;
     var at = from === "forward" ? forward.currentTime : from === "reverse" ? reverse.currentTime : 0;
-    phase = "switching";
-
-    // play() runs now, in the gesture. Seeking waits until that call settles.
-    var unlocked = unlockBoth();
-    var job = unlocked.then(function () {
-      if (token !== epoch) return;
-      if (from === "city") return runForward(0, token);
-      if (from === "robot") return runReverse(0, token);
-      if (from === "forward") return runReverse(DURATION - at, token);
-      if (from === "reverse") {
-        var dest = DURATION - at;
-        var end = forward.duration;
-        if (isFinite(end) && dest >= end - 0.05) {
-          holdRobot();
-          return;
-        }
-        return runForward(dest, token);
+    if (from === "city") {
+      playClip(forward, 0, "forward", "REVERT");
+      return;
+    }
+    if (from === "robot") {
+      playClip(reverse, 0, "reverse", "TRANSFORM");
+      return;
+    }
+    if (from === "forward") {
+      var dest = DURATION - at;
+      if (nearEnd(reverse, dest)) {
+        holdCity();
+        return;
       }
-    });
-
-    Promise.resolve(job).then(function () {
-      if (token === epoch) busy = false;
-    }, function () {
-      if (token === epoch) busy = false;
-    });
+      playClip(reverse, dest, "reverse", "TRANSFORM");
+      return;
+    }
+    if (from === "reverse") {
+      var destF = DURATION - at;
+      if (nearEnd(forward, destF)) {
+        holdRobot();
+        return;
+      }
+      playClip(forward, destF, "forward", "REVERT");
+    }
   }
 
   go.addEventListener("click", toggle);
 
-  function setSound(on) {
-    soundOn = on;
+  function applyMute() {
     mute.textContent = soundOn ? "Mute" : "Unmute";
     mute.setAttribute("aria-label", soundOn ? "Mute sound" : "Unmute sound");
     mute.setAttribute("aria-pressed", soundOn ? "false" : "true");
-    if (!soundOn) {
-      forwardAudio.muted = true;
-      reverseAudio.muted = true;
-      stopAudio();
-      return;
+    forward.muted = phase === "forward" ? !soundOn : true;
+    reverse.muted = phase === "reverse" ? !soundOn : true;
+    if (!soundOn) return;
+    var active = phase === "forward" ? forward : phase === "reverse" ? reverse : null;
+    if (!active) return;
+    active.volume = 1;
+    active.defaultMuted = false;
+    active.removeAttribute("muted");
+    if (!active.paused) {
+      var pending = active.play();
+      if (pending && pending.catch) pending.catch(function () {});
     }
-    var video = phase === "reverse" ? reverse : phase === "forward" ? forward : null;
-    var audio = phase === "reverse" ? reverseAudio : forwardAudio;
-    forwardAudio.muted = phase !== "forward";
-    reverseAudio.muted = phase !== "reverse";
-    if (!video) return;
-    var other = audio === forwardAudio ? reverseAudio : forwardAudio;
-    other.pause();
-    if (Math.abs(audio.currentTime - video.currentTime) > 0.08) {
-      try { audio.currentTime = video.currentTime; } catch (err) {}
-    }
-    playTrack(audio);
+  }
+
+  function setSound(on) {
+    soundOn = on;
+    applyMute();
   }
 
   mute.addEventListener("click", function () {
@@ -579,7 +386,6 @@ audio {
     var space = e.code === "Space" || e.key === " ";
     var tee = e.key === "t" || e.key === "T" || e.code === "KeyT";
     if (!space && !tee) return;
-    // Space on a focused button is that button's click. Don't toggle twice.
     if (space && tag === "BUTTON") return;
     e.preventDefault();
     toggle();
