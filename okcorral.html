@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0c06">
+<meta name="description" content="O.K. Corral, Tombstone, Arizona Territory, October 1881, at sundown.">
+<title>O.K. CORRAL · TOMBSTONE, 1881</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #1a0e08;
+    --cream: #f6e6c4;
+    --gold: #e8b15a;
+    --ember: #c45a22;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #120904;
+    color: var(--cream);
+    font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #titleBlock {
+    position: absolute;
+    left: 50%;
+    top: calc(18px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,.75), 0 0 24px rgba(80,30,8,.45);
+    transition: opacity 1.4s ease;
+  }
+  #titleBlock h1 {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: .18em;
+    font-size: clamp(15px, 2.4vw, 26px);
+    color: #ffe7b8;
+  }
+  #titleBlock .credit {
+    margin-top: 4px;
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: rgba(246, 230, 196, .72);
+  }
+  #controls {
+    position: absolute;
+    right: calc(12px + env(safe-area-inset-right));
+    top: calc(12px + env(safe-area-inset-top));
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  #controls button {
+    appearance: none;
+    border: 1px solid rgba(232, 177, 90, .55);
+    background: rgba(26, 14, 8, .62);
+    color: var(--cream);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font: 600 12px/1 system-ui, sans-serif;
+    letter-spacing: .04em;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  #controls button:hover { border-color: var(--gold); }
+  #hint {
+    position: absolute;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: rgba(246, 230, 196, .82);
+    text-shadow: 0 1px 6px #000;
+    text-align: center;
+    max-width: 92vw;
+    transition: opacity 1s ease;
+  }
+  #load {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #120904;
+    z-index: 20;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #load strong {
+    letter-spacing: .16em;
+    font-size: 18px;
+  }
+  #load span {
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: #d7c09a;
+  }
+  #touch {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    display: none;
+    pointer-events: none;
+  }
+  #touch.show { display: block; }
+  #stick {
+    position: absolute;
+    left: 22px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    border: 2px solid rgba(246, 230, 196, .35);
+    background: rgba(26, 14, 8, .28);
+    pointer-events: auto;
+  }
+  #knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 50%;
+    background: rgba(232, 177, 90, .7);
+    border: 2px solid #fff3d6;
+  }
+  #lookPad {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 58%;
+    height: 100%;
+    pointer-events: auto;
+  }
+  #fail {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #120904;
+    color: var(--cream);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="load"><strong>O.K. CORRAL</strong><span>Tombstone, Arizona Territory · October 1881</span></div>
+<div id="fail">This scene needs WebGPU or WebGL2 in a current browser.</div>
+<div id="hud">
+  <div id="titleBlock">
+    <h1>O.K. CORRAL · TOMBSTONE, 1881</h1>
+    <div class="credit">CTD Arcade</div>
+  </div>
+  <div id="controls">
+    <button id="todBtn" type="button">Sundown</button>
+    <button id="muteBtn" type="button" aria-label="Mute">Sound on</button>
+  </div>
+  <div id="hint">A slow look through town, then WASD and mouse to roam. Drag to look on a phone.</div>
+</div>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="lookPad"></div>
+</div>
+<script type="module" src="./okcorral/main.js"></script>
+</body>
+</html>
