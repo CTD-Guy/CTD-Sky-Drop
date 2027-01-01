@@ -1,0 +1,8 @@
+Horse, wagon, stagecoach, cart, cactus, hay bale, and barrel models
+are CC0 1.0 (public domain) from Mint (https://mint.gg). No attribution is
+required.
+
+livery-barn.glb and wooden-windmill.glb were modeled for this scene.
+
+These models are set dressing for a historical Tombstone scene and are not
+film or tourist-site recreations.
